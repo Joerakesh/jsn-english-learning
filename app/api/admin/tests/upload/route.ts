@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import * as XLSX from "xlsx";
 import Test from "@/models/test.model";
+import User from "@/models/user.model";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 
 const connectDB = async () => {
   if (mongoose.connection.readyState >= 1) return;
@@ -11,17 +14,33 @@ const connectDB = async () => {
 
 export async function POST(request: Request) {
   try {
+    const token = (await cookies()).get("auth_token")?.value;
+    if (!token) return NextResponse.json({ message: "Authentication required" }, { status: 401 });
+    let decoded: { userId: string };
+    try { decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string }; }
+    catch { return NextResponse.json({ message: "Invalid session" }, { status: 401 }); }
+
     await connectDB();
+    const actor = await User.findById(decoded.userId).select("role");
+    if (actor?.role !== "admin") return NextResponse.json({ message: "Admin access required" }, { status: 403 });
 
     const formData = await request.formData();
     const title = formData.get("title") as string;
     const subject = formData.get("subject") as string;
     const examType = formData.get("examType") as string;
+    const courseCode = formData.get("courseCode") as string;
+    const unitNumber = Number(formData.get("unitNumber"));
     const durationInMinutes =
       parseInt(formData.get("durationInMinutes") as string) || 30;
     const isPremium = formData.get("isPremium") === "true";
     const file = formData.get("file") as File;
 
+    if (!title?.trim() || !subject?.trim() || !["UG TRB", "PG TRB", "NET", "SET"].includes(examType)) {
+      return NextResponse.json({ message: "Title, unit/subject and a valid exam category are required" }, { status: 400 });
+    }
+    if (!["UG_TRB", "PG_TRB", "NET_SET"].includes(courseCode) || !Number.isInteger(unitNumber) || unitNumber < 1 || unitNumber > 10) {
+      return NextResponse.json({ message: "Select a valid course and unit (1–10)" }, { status: 400 });
+    }
     if (!file) {
       return NextResponse.json(
         { message: "No file provided" },
@@ -54,6 +73,8 @@ export async function POST(request: Request) {
       title,
       subject,
       examType,
+      courseCode,
+      unitNumber,
       durationInMinutes,
       isPremium,
       questions,
