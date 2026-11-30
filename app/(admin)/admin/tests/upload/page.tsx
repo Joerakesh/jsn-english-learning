@@ -202,7 +202,7 @@ export default function AdminTestUploadPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Course</label>
-                            <select value={form.courseCode} onChange={(e) => setForm({ ...form, courseCode: e.target.value })} className="w-full border border-slate-100 bg-slate-50 rounded-2xl px-4 py-4 font-bold text-[#0F172A] outline-none">
+                            <select value={form.courseCode} onChange={(e) => setForm({ ...form, courseCode: e.target.value, examType: e.target.value === "UG_TRB" ? "UG TRB" : e.target.value === "PG_TRB" ? "PG TRB" : (form.examType === "SET" ? "SET" : "NET") })} className="w-full border border-slate-100 bg-slate-50 rounded-2xl px-4 py-4 font-bold text-[#0F172A] outline-none">
                                 <option value="UG_TRB">UG TRB English</option><option value="PG_TRB">PG TRB English</option><option value="NET_SET">NET / SET English</option>
                             </select>
                         </div>
