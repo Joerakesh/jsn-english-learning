@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import User from "@/models/user.model";
 
@@ -10,7 +12,12 @@ const connectDB = async () => {
 
 export async function GET() {
   try {
+    const token = (await cookies()).get("auth_token")?.value;
+    if (!token) return NextResponse.json({ message: "Authentication required" }, { status: 401 });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
     await connectDB();
+    const actor = await User.findById(decoded.userId).select("role");
+    if (actor?.role !== "admin") return NextResponse.json({ message: "Admin access required" }, { status: 403 });
     const users = await User.find().sort({ createdAt: -1 }).select("-password");
     return NextResponse.json(users, { status: 200 });
   } catch (error) {
@@ -23,7 +30,12 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const token = (await cookies()).get("auth_token")?.value;
+    if (!token) return NextResponse.json({ message: "Authentication required" }, { status: 401 });
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
     await connectDB();
+    const actor = await User.findById(decoded.userId).select("role");
+    if (actor?.role !== "admin") return NextResponse.json({ message: "Admin access required" }, { status: 403 });
     // ✅ Extract "access" from the incoming JSON instead of "isPaidUser"
     const { name, email, password, role, access } = await req.json();
 
