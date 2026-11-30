@@ -10,6 +10,8 @@ const connectDB = async () => {
 
 export async function GET() {
   try {
+    const admin = await getAuthenticatedUser();
+    if (!admin || admin.role !== "admin") return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     await connectDB();
 
     // 1. Fetch all tests
