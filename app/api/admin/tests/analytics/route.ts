@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import Test from "@/models/test.model";
-import TestResult from "@/models/testResult.model";
+import TestResult from "@/models/testResult.model";\nimport { getAuthenticatedUser } from "@/config/courseAccess";
 
 const connectDB = async () => {
   if (mongoose.connection.readyState >= 1) return;
