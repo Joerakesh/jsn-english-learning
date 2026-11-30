@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 import Test from "@/models/test.model";
 import TestResult from "@/models/testResult.model";
+import { getAuthenticatedUser } from "@/config/courseAccess";
 
 const connectDB = async () => {
   if (mongoose.connection.readyState >= 1) return;
@@ -10,6 +11,8 @@ const connectDB = async () => {
 
 export async function GET() {
   try {
+    const admin = await getAuthenticatedUser();
+    if (!admin || admin.role !== "admin") return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     await connectDB();
 
     // 1. Fetch all tests

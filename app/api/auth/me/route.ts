@@ -9,7 +9,6 @@ export async function GET() {
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
 
-    // 1. Check for token presence
     if (!token) {
       return NextResponse.json(
         { message: "Session expired or not found" },
@@ -17,15 +16,14 @@ export async function GET() {
       );
     }
 
-    // 2. Verify JWT Integrity
-    const decoded: any = jwt.verify(token, process.env.JWT_SECRET!);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
+      userId: string;
+    };
 
     await connectDB();
 
-    // 3. Fetch Fresh Data from MongoDB
-    // ✅ CHANGED: Replaced "isPaidUser" with "access" in the select statement
     const user = await User.findById(decoded.userId)
-      .select("name email role access")
+      .select("name email role access courseAccess courseAccessRequests")
       .lean();
 
     if (!user) {
@@ -35,8 +33,6 @@ export async function GET() {
       );
     }
 
-    // 4. Return the actual DB data
-    // ✅ CHANGED: Pass the access object to the frontend with a safe fallback
     return NextResponse.json({
       success: true,
       user: {
@@ -45,6 +41,8 @@ export async function GET() {
         email: user.email,
         role: user.role,
         access: user.access || { tests: false, materials: false },
+        courseAccess: user.courseAccess || [],
+        courseAccessRequests: user.courseAccessRequests || [],
       },
     });
   } catch (error) {
