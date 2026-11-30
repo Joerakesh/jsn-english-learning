@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const actor = await User.findById(decoded.userId).select("role");
     if (actor?.role !== "admin") return NextResponse.json({ message: "Admin access required" }, { status: 403 });
     // ✅ Extract "access" from the incoming JSON instead of "isPaidUser"
-    const { name, email, password, role, access } = await req.json();
+    const { name, email, password, role, access, courseAccess = [] } = await req.json();
 
     if (!name || !email || !password) {
       return NextResponse.json(
@@ -54,6 +54,11 @@ export async function POST(req: Request) {
       );
     }
 
+    const validCourses = ["UG_TRB", "PG_TRB", "NET_SET"];
+    if (!Array.isArray(courseAccess) || courseAccess.some((course: string) => !validCourses.includes(course))) {
+      return NextResponse.json({ message: "Invalid course assignment" }, { status: 400 });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = await User.create({
@@ -63,10 +68,12 @@ export async function POST(req: Request) {
       role: role || "user",
       // ✅ Apply the granular access object directly
       access: access || { tests: false, materials: false },
+      courseAccess: courseAccess.map((course: string) => ({ course, status: "active", assignedAt: new Date() })),
+      courseAccessRequests: [],
     });
 
     return NextResponse.json(
-      { message: "User created successfully", user: newUser },
+      { message: "User created successfully", user: { ...newUser.toObject(), password: undefined } },
       { status: 201 },
     );
   } catch (error: any) {
