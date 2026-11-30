@@ -20,6 +20,7 @@ const navItems = [
     { name: "Home", href: "/", icon: Home },
     { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
     { name: "Manage Test", href: "/admin/tests", icon: MonitorPlay },
+    { name: "Course Tests", href: "/admin/course-tests", icon: BookOpen },
     { name: "Manage Student", href: "/admin/users", icon: Users },
     { name: "Study Materials", href: "/admin/materials", icon: BookOpen },
     { name: "Physical Orders", href: "/admin/orders", icon: Package },
