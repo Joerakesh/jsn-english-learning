@@ -23,6 +23,8 @@ export default function AdminTestUploadPage() {
         title: "",
         subject: "",
         examType: "UG TRB",
+        courseCode: "UG_TRB",
+        unitNumber: "1",
         durationInMinutes: "",
         isPremium: true,
     });
@@ -90,6 +92,8 @@ export default function AdminTestUploadPage() {
             formData.append("title", form.title);
             formData.append("subject", form.subject);
             formData.append("examType", form.examType);
+            formData.append("courseCode", form.courseCode);
+            formData.append("unitNumber", form.unitNumber);
             formData.append("durationInMinutes", form.durationInMinutes);
             formData.append("isPremium", form.isPremium.toString());
             formData.append("file", file);
@@ -98,7 +102,7 @@ export default function AdminTestUploadPage() {
 
             setSuccess("Test deployed successfully to the CBT engine!");
 
-            setForm({ title: "", subject: "", examType: "UG TRB", durationInMinutes: "", isPremium: true });
+            setForm({ title: "", subject: "", examType: "UG TRB", courseCode: "UG_TRB", unitNumber: "1", durationInMinutes: "", isPremium: true });
             setFile(null);
             if (fileInputRef.current) fileInputRef.current.value = "";
 
@@ -168,7 +172,7 @@ export default function AdminTestUploadPage() {
                                     <button
                                         key={type}
                                         type="button"
-                                        onClick={() => setForm({ ...form, examType: type })}
+                                        onClick={() => setForm({ ...form, examType: type, courseCode: type === "UG TRB" ? "UG_TRB" : type === "PG TRB" ? "PG_TRB" : "NET_SET" })}
                                         className={`flex-1 py-3.5 rounded-xl font-black text-[10px] tracking-widest transition-all border ${form.examType === type
                                             ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-lg'
                                             : 'bg-white border-slate-100 text-slate-400 hover:border-slate-300'
@@ -195,6 +199,20 @@ export default function AdminTestUploadPage() {
                         </div>
                     </div>
 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Course</label>
+                            <select value={form.courseCode} onChange={(e) => setForm({ ...form, courseCode: e.target.value })} className="w-full border border-slate-100 bg-slate-50 rounded-2xl px-4 py-4 font-bold text-[#0F172A] outline-none">
+                                <option value="UG_TRB">UG TRB English</option><option value="PG_TRB">PG TRB English</option><option value="NET_SET">NET / SET English</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Unit (1–10)</label>
+                            <select required value={form.unitNumber} onChange={(e) => setForm({ ...form, unitNumber: e.target.value })} className="w-full border border-slate-100 bg-slate-50 rounded-2xl px-4 py-4 font-bold text-[#0F172A] outline-none">
+                                {Array.from({ length: 10 }, (_, index) => index + 1).map((unit) => <option key={unit} value={String(unit)}>Unit {unit}</option>)}
+                            </select>
+                        </div>
+                    </div>
                     {/* Premium Toggle */}
                     <div className="flex items-center justify-between p-5 bg-blue-50/50 border border-blue-100 rounded-2xl">
                         <div>
