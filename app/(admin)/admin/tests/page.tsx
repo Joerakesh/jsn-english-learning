@@ -7,7 +7,9 @@ import { Loader2, FileText, ArrowRight, BarChart3, Users, Trash2, Save } from "l
 
 export default function AdminTestAnalyticsPage() {
     const [tests, setTests] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);\n    const [classifications, setClassifications] = useState<Record<string, { courseCode: string; unitNumber: number }>>({});\n    const [saving, setSaving] = useState<string>("");
+    const [loading, setLoading] = useState(true);
+    const [classifications, setClassifications] = useState<Record<string, { courseCode: string; unitNumber: number }>>({});
+    const [saving, setSaving] = useState<string>("");
 
     useEffect(() => {
         fetchAnalytics();
@@ -16,7 +18,8 @@ export default function AdminTestAnalyticsPage() {
     const fetchAnalytics = async () => {
         try {
             const res = await axios.get("/api/admin/tests/analytics");
-            setTests(res.data);\n            setClassifications(Object.fromEntries((res.data || []).map((t: any) => [t._id, { courseCode: t.courseCode || (t.examType === "UG TRB" ? "UG_TRB" : t.examType === "PG TRB" ? "PG_TRB" : "NET_SET"), unitNumber: t.unitNumber || 1 }])));
+            setTests(res.data);
+            setClassifications(Object.fromEntries((res.data || []).map((t: any) => [t._id, { courseCode: t.courseCode || (t.examType === "UG TRB" ? "UG_TRB" : t.examType === "PG TRB" ? "PG_TRB" : "NET_SET"), unitNumber: t.unitNumber || 1 }])));
         } catch (error) {
             console.error("Failed to fetch test analytics");
         } finally {
