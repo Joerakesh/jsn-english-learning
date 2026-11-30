@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import Link from "next/link";
 import { Loader2, Save, Search } from "lucide-react";
 
 const COURSES = [
@@ -46,8 +47,11 @@ export default function CategoriseTestsPage() {
 
   return (
     <main className="max-w-6xl mx-auto p-6 md:p-10">
-      <h1 className="text-3xl font-black text-slate-900">Course & Unit Assignment</h1>
-      <p className="text-sm text-slate-500 mt-2 mb-6">Assign existing tests to a course and one of its ten units. This updates metadata only; questions and results remain unchanged.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div><h1 className="text-3xl font-black text-slate-900">Course & Unit Assignment</h1>
+          <p className="text-sm text-slate-500 mt-2">Assign existing tests to a course and one of its ten units. This updates metadata only; questions and results remain unchanged.</p></div>
+        <Link href="/admin/tests/upload" className="shrink-0 rounded-xl bg-blue-600 text-white px-5 py-3 text-xs font-black uppercase tracking-wider">Create New Test</Link>
+      </div>
       <div className="flex items-center gap-3 rounded-xl border bg-white p-3 mb-5"><Search size={16}/><input className="outline-none w-full text-sm" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tests..."/></div>
       {message && <p className="text-sm mb-4 text-blue-700">{message}</p>}
       <div className="space-y-3">
