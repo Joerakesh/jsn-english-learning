@@ -82,7 +82,8 @@ export default function TestsListingPage() {
   return (
     <main className="min-h-screen bg-[#F8FAFC]">
       <TestsHero />
-      <section className="max-w-7xl mx-auto px-6 pt-12 pb-24">\n        <CourseAccessRequestPanel />
+      <section className="max-w-7xl mx-auto px-6 pt-12 pb-24">
+        <CourseAccessRequestPanel />
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <BookOpen className="text-blue-600" />
