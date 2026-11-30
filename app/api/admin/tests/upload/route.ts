@@ -41,6 +41,13 @@ export async function POST(request: Request) {
     if (!["UG_TRB", "PG_TRB", "NET_SET"].includes(courseCode) || !Number.isInteger(unitNumber) || unitNumber < 1 || unitNumber > 10) {
       return NextResponse.json({ message: "Select a valid course and unit (1–10)" }, { status: 400 });
     }
+    const courseMatchesExam = courseCode === "UG_TRB" ? examType === "UG TRB"
+      : courseCode === "PG_TRB" ? examType === "PG TRB"
+      : examType === "NET" || examType === "SET";
+    if (!courseMatchesExam) return NextResponse.json({ message: "Exam category does not match the selected course" }, { status: 400 });
+    if (durationInMinutes < 1 || durationInMinutes > 600) {
+      return NextResponse.json({ message: "Duration must be between 1 and 600 minutes" }, { status: 400 });
+    }
     if (!file) {
       return NextResponse.json(
         { message: "No file provided" },
