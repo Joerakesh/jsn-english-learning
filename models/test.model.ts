@@ -1,35 +1,48 @@
-// models/Test.js
 import mongoose, { Schema, models } from "mongoose";
 
 const QuestionSchema = new Schema({
   questionText: { type: String, required: true },
-  options: [{ type: String, required: true }], // Array of strings for choices
-  correctAnswer: { type: Number, required: true }, // Index of the correct option (0, 1, 2, or 3)
-  explanation: { type: String }, // Optional: Why this answer is correct
+  options: [{ type: String, required: true }],
+  correctAnswer: { type: Number, required: true },
+  explanation: { type: String },
 });
 
 const TestSchema = new Schema(
   {
     title: { type: String, required: true, trim: true },
     description: { type: String },
+
+    // Keep the existing examType field so current records and clients continue
+    // to work. courseCode provides a stable grouping key for the new UI.
     examType: {
       type: String,
       enum: ["UG TRB", "PG TRB", "NET", "SET"],
       required: true,
     },
+    courseCode: {
+      type: String,
+      enum: ["UG_TRB", "PG_TRB", "NET_SET"],
+      default: null,
+      index: true,
+    },
+    unitNumber: {
+      type: Number,
+      min: 1,
+      max: 10,
+      default: null,
+      index: true,
+    },
     subject: { type: String, required: true },
     durationInMinutes: { type: Number, default: 30 },
     totalQuestions: { type: Number, default: 0 },
-    questions: [QuestionSchema], // Embedded sub-documents
+    questions: [QuestionSchema],
     isActive: { type: Boolean, default: true },
-    isPremium: { type: Boolean, default: true }, // To gate behind isPaidUser status
+    isPremium: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
 
-// Middleware to automatically update the totalQuestions count
 TestSchema.pre("save", function () {
-  // Check if questions exist to prevent other potential errors
   if (this.questions) {
     this.totalQuestions = this.questions.length;
   }
