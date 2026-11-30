@@ -21,6 +21,7 @@ const navItems = [
     { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
     { name: "Manage Test", href: "/admin/tests", icon: MonitorPlay },
     { name: "Manage Student", href: "/admin/users", icon: Users },
+    { name: "Course Access", href: "/admin/course-access", icon: BookOpen },
     { name: "Study Materials", href: "/admin/materials", icon: BookOpen },
     { name: "Physical Orders", href: "/admin/orders", icon: Package },
     { name: "Announcements", href: "/admin/announcements", icon: Megaphone },
