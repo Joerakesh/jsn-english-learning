@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Link from "next/link";
-import { Loader2, FileText, ArrowRight, BarChart3, Users, Trash2 } from "lucide-react";
+import { Loader2, FileText, ArrowRight, BarChart3, Users, Trash2, Save } from "lucide-react";
 
 export default function AdminTestAnalyticsPage() {
     const [tests, setTests] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true);\n    const [classifications, setClassifications] = useState<Record<string, { courseCode: string; unitNumber: number }>>({});\n    const [saving, setSaving] = useState<string>("");
 
     useEffect(() => {
         fetchAnalytics();
@@ -16,12 +16,23 @@ export default function AdminTestAnalyticsPage() {
     const fetchAnalytics = async () => {
         try {
             const res = await axios.get("/api/admin/tests/analytics");
-            setTests(res.data);
+            setTests(res.data);\n            setClassifications(Object.fromEntries((res.data || []).map((t: any) => [t._id, { courseCode: t.courseCode || (t.examType === "UG TRB" ? "UG_TRB" : t.examType === "PG TRB" ? "PG_TRB" : "NET_SET"), unitNumber: t.unitNumber || 1 }])));
         } catch (error) {
             console.error("Failed to fetch test analytics");
         } finally {
             setLoading(false);
         }
+    };
+
+    const saveClassification = async (testId: string) => {
+        setSaving(testId);
+        try {
+            await axios.patch(`/api/admin/tests/${testId}`, classifications[testId]);
+            alert("Course and unit saved.");
+            fetchAnalytics();
+        } catch (error: any) {
+            alert(error?.response?.data?.message || "Failed to save course and unit.");
+        } finally { setSaving(""); }
     };
 
     // ✅ Delete Test Function
@@ -80,6 +91,19 @@ export default function AdminTestAnalyticsPage() {
                             <h2 className="text-xl font-black text-[#0F172A] leading-tight group-hover:text-blue-600 transition-colors line-clamp-2">
                                 {test.title}
                             </h2>
+                        </div>
+
+                        <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 mb-5 space-y-3">
+                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Course & unit assignment</p>
+                            <select value={classifications[test._id]?.courseCode || ""} onChange={e => setClassifications(prev => ({ ...prev, [test._id]: { ...(prev[test._id] || { unitNumber: 1 }), courseCode: e.target.value } }))} className="w-full rounded-lg border bg-white p-2 text-xs font-bold text-slate-700">
+                                <option value="UG_TRB">UG TRB English</option><option value="PG_TRB">PG TRB English</option><option value="NET_SET">NET / SET English</option>
+                            </select>
+                            <div className="flex gap-2">
+                                <select value={classifications[test._id]?.unitNumber || 1} onChange={e => setClassifications(prev => ({ ...prev, [test._id]: { ...(prev[test._id] || { courseCode: "UG_TRB" }), unitNumber: Number(e.target.value) } }))} className="flex-1 rounded-lg border bg-white p-2 text-xs font-bold text-slate-700">
+                                    {Array.from({length:10}, (_,i) => <option key={i+1} value={i+1}>Unit {i+1}</option>)}
+                                </select>
+                                <button onClick={() => saveClassification(test._id)} disabled={saving === test._id} className="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-50"><Save size={14} className="inline mr-1"/>Save</button>
+                            </div>
                         </div>
 
                         <div className="flex items-center gap-6 mt-auto py-6 border-y border-slate-50">
