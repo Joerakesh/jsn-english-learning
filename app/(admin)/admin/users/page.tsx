@@ -125,6 +125,18 @@ export default function AdminUsersPage() {
                 </div>
               </div>
             )}
+            {(user.courseAccessRequests || []).some((request: any) => request.status !== "pending") && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Request history</p>
+                <div className="flex flex-wrap gap-2">
+                  {(user.courseAccessRequests || []).filter((request: any) => request.status !== "pending").map((request: any) => (
+                    <span key={request._id} className={"rounded-lg px-3 py-2 text-[10px] font-bold " + (request.status === "approved" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700")}>
+                      {COURSES.find((course) => course.code === request.course)?.label || request.course} · {request.status}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
         ))}
         {filtered.length === 0 && <div className="bg-white rounded-2xl border border-dashed p-12 text-center text-slate-500">No students found.</div>}
