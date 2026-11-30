@@ -1,81 +1,64 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 import User from "@/models/user.model";
+import { connectDB } from "@/config/dbConnect";
 
-const connectDB = async () => {
-  if (mongoose.connection.readyState >= 1) return;
-  await mongoose.connect(process.env.MONGODB_URI as string);
-};
+const COURSES = ["UG_TRB", "PG_TRB", "NET_SET"];
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+async function requireAdmin() {
+  const token = (await cookies()).get("auth_token")?.value;
+  if (!token) return null;
   try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
     await connectDB();
+    const actor = await User.findById(decoded.userId).select("role");
+    return actor?.role === "admin" ? actor : null;
+  } catch { return null; }
+}
+
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    if (!(await requireAdmin())) return NextResponse.json({ message: "Admin access required" }, { status: 403 });
     const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) return NextResponse.json({ message: "Invalid user ID" }, { status: 400 });
     const body = await request.json();
+    const allowed = ["access", "courseAccess", "courseAccessRequests"];
+    const keys = Object.keys(body);
+    if (!keys.length || keys.some((key) => !allowed.includes(key))) return NextResponse.json({ message: "Unsupported update fields" }, { status: 400 });
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return NextResponse.json({ message: "Invalid User ID" }, { status: 400 });
+    if (body.courseAccess !== undefined) {
+      if (!Array.isArray(body.courseAccess) || body.courseAccess.some((entry: any) =>
+        !COURSES.includes(entry.course) || !["active", "revoked"].includes(entry.status))) {
+        return NextResponse.json({ message: "Invalid course assignment" }, { status: 400 });
+      }
     }
-
-    // Security Check: Prevent accidental password modifications via this route
-    if (body.password) {
-      delete body.password;
+    if (body.courseAccessRequests !== undefined) {
+      if (!Array.isArray(body.courseAccessRequests) || body.courseAccessRequests.some((entry: any) =>
+        !COURSES.includes(entry.course) || !["pending", "approved", "rejected"].includes(entry.status))) {
+        return NextResponse.json({ message: "Invalid course request state" }, { status: 400 });
+      }
     }
-
-    // Update the user with passed fields (handles the new `access: { tests, materials }` object perfectly)
-    const updatedUser = await User.findByIdAndUpdate(
-      id,
-      { $set: body },
-      { new: true, runValidators: true },
-    ).select("-password");
-
-    if (!updatedUser) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(
-      { message: "User updated successfully", user: updatedUser },
-      { status: 200 },
-    );
-  } catch (error: any) {
-    console.error("Update User Error:", error);
-    return NextResponse.json(
-      { message: "Failed to update user" },
-      { status: 500 },
-    );
+    const updated = await User.findByIdAndUpdate(id, { $set: body }, { new: true, runValidators: true }).select("-password");
+    if (!updated) return NextResponse.json({ message: "User not found" }, { status: 404 });
+    return NextResponse.json({ message: "User updated", user: updated });
+  } catch (error) {
+    console.error("Admin user update error", error);
+    return NextResponse.json({ message: "Unable to update user" }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await connectDB();
+    if (!(await requireAdmin())) return NextResponse.json({ message: "Admin access required" }, { status: 403 });
     const { id } = await params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return NextResponse.json({ message: "Invalid User ID" }, { status: 400 });
-    }
-
-    const deletedUser = await User.findByIdAndDelete(id);
-
-    if (!deletedUser) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(
-      { message: "User deleted successfully" },
-      { status: 200 },
-    );
-  } catch (error: any) {
-    console.error("Delete User Error:", error);
-    return NextResponse.json(
-      { message: "Failed to delete user" },
-      { status: 500 },
-    );
+    if (!mongoose.Types.ObjectId.isValid(id)) return NextResponse.json({ message: "Invalid user ID" }, { status: 400 });
+    const deleted = await User.findOneAndDelete({ _id: id, role: { $ne: "admin" } });
+    if (!deleted) return NextResponse.json({ message: "User not found or cannot delete admin" }, { status: 404 });
+    return NextResponse.json({ message: "User deleted" });
+  } catch (error) {
+    console.error("Admin user delete error", error);
+    return NextResponse.json({ message: "Unable to delete user" }, { status: 500 });
   }
 }
