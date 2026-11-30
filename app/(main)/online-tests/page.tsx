@@ -6,6 +6,7 @@ import { AnimatePresence } from "framer-motion";
 import { Search, Loader2, BookOpen, Layers3 } from "lucide-react";
 import TestsHero from "@/components/tests/TestsHero";
 import TestCard from "@/components/tests/TestCard";
+import CourseAccessRequestPanel from "@/components/tests/CourseAccessRequestPanel";
 
 type CourseCode = "UG_TRB" | "PG_TRB" | "NET_SET";
 type TestItem = {
@@ -81,7 +82,7 @@ export default function TestsListingPage() {
   return (
     <main className="min-h-screen bg-[#F8FAFC]">
       <TestsHero />
-      <section className="max-w-7xl mx-auto px-6 pt-12 pb-24">
+      <section className="max-w-7xl mx-auto px-6 pt-12 pb-24">\n        <CourseAccessRequestPanel />
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <BookOpen className="text-blue-600" />
