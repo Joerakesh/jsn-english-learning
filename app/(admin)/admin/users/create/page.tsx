@@ -20,7 +20,8 @@ export default function AdminCreateUserPage() {
         access: {
             tests: false,
             materials: false
-        }
+        },
+        courseAccess: [] as string[]
     });
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -102,7 +103,7 @@ export default function AdminCreateUserPage() {
                             <input
                                 required
                                 placeholder="Password"
-                                type="text"
+                                type="password"
                                 value={form.password}
                                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                                 className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#0F172A] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
@@ -150,6 +151,18 @@ export default function AdminCreateUserPage() {
                         </div>
                     </div>
 
+                    <div className="space-y-3">
+                        <div><p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Course access at registration</p><p className="text-xs text-slate-500 mt-1">Select the courses this student can access immediately. You can change these later.</p></div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            {[{ code: "UG_TRB", label: "UG TRB English" }, { code: "PG_TRB", label: "PG TRB English" }, { code: "NET_SET", label: "NET / SET English" }].map((course) => {
+                                const selected = form.courseAccess.includes(course.code);
+                                return <label key={course.code} className={"flex items-center gap-3 rounded-2xl border p-4 cursor-pointer " + (selected ? "border-blue-300 bg-blue-50" : "border-slate-200 bg-white")}>
+                                    <input type="checkbox" checked={selected} onChange={(e) => setForm({ ...form, courseAccess: e.target.checked ? [...form.courseAccess, course.code] : form.courseAccess.filter((code) => code !== course.code) })} />
+                                    <span className="text-xs font-bold text-slate-700">{course.label}</span>
+                                </label>;
+                            })}
+                        </div>
+                    </div>
                     <button
                         disabled={loading}
                         type="submit"
