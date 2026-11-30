@@ -44,10 +44,10 @@ export default function CourseAccessRequestPanel() {
       <div className="flex flex-wrap gap-2">
         {available.map((course) => {
           const status = requests.find((item: any) => item.course === course.code)?.status;
-          return <button key={course.code} disabled={!!status || busy === course.code}
+          return <button key={course.code} disabled={status === "pending" || busy === course.code}
             onClick={() => requestAccess(course.code)}
             className="rounded-xl bg-white border border-blue-100 px-4 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-60">
-            {busy === course.code ? "Sending..." : status === "pending" ? course.label + " · Pending" : status === "rejected" ? course.label + " · Rejected" : course.label + " · Request"}
+            {busy === course.code ? "Sending..." : status === "pending" ? course.label + " · Pending" : status === "rejected" ? course.label + " · Request again" : course.label + " · Request"}
           </button>;
         })}
       </div>
