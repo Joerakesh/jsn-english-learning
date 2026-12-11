@@ -15,7 +15,7 @@ services:
 
   web:
     build:
-      context: .
+      context: ./web
       dockerfile: Dockerfile
     container_name: jsn-web
     restart: unless-stopped

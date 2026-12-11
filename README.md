@@ -1,7 +1,7 @@
 # JSN English Learning (Web + Mobile Monorepo)
 
 Unified repository for **JSN English Learning** containing:
-- **Web Portal & API** (`/`): Next.js 16 (App Router), MongoDB (Mongoose), AWS S3, Tailwind CSS
+- **Web Portal & API** (`/web`): Next.js 16 (App Router), MongoDB (Mongoose), AWS S3, Tailwind CSS
 - **Mobile App** (`/mobile`): Flutter application (`jsn_english_app`)
 
 ## Quick Start with Docker
@@ -27,6 +27,7 @@ Unified repository for **JSN English Learning** containing:
 
 ### Web (Next.js)
 ```bash
+cd web
 npm install
 npm run dev
 ```

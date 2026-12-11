@@ -2,10 +2,8 @@ node_modules
 .next
 out
 .git
-mobile
 .env
 .env.*
-!.env.example
 npm-debug.log*
 *.tsbuildinfo
 .DS_Store
