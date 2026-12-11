@@ -116,9 +116,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       backgroundColor: JsnBrand.ivory,
       appBar: AppBar(
+        backgroundColor: JsnBrand.ivory,
+        foregroundColor: JsnBrand.navy,
+        elevation: 0,
         title: const Text(
           'Student Registration',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: JsnBrand.navy,
+          ),
         ),
       ),
       body: SafeArea(

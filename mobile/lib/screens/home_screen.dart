@@ -24,7 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _searchQuery = '';
 
   static const List<Map<String, String>> _courseTabs = [
-    {'code': 'ALL', 'label': 'All Online Tests'},
+    {'code': 'ALL', 'label': 'All Tests'},
     {'code': 'UG_TRB', 'label': 'UG TRB'},
     {'code': 'PG_TRB', 'label': 'PG TRB'},
     {'code': 'NET_SET', 'label': 'NET / SET'},
@@ -116,8 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return false;
       }
       if (_searchQuery.isNotEmpty) {
-        final hay =
-            '${t['title'] ?? ''} ${t['subject'] ?? ''}'.toLowerCase();
+        final hay = '${t['title'] ?? ''} ${t['subject'] ?? ''}'.toLowerCase();
         if (!hay.contains(_searchQuery.toLowerCase())) return false;
       }
       return true;
@@ -130,13 +129,18 @@ class _HomeScreenState extends State<HomeScreen> {
       final msg = await ApiService.requestCourseAccess(courseCode);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(backgroundColor: JsnBrand.navy, content: Text(msg)),
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: JsnBrand.navy,
+          content: Text(msg),
+        ),
       );
       await _loadData();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          behavior: SnackBarBehavior.floating,
           backgroundColor: const Color(0xFFB91C1C),
           content: Text(e.toString().replaceFirst('Exception: ', '')),
         ),
@@ -157,182 +161,321 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final filtered = _filteredTests;
+
     return Scaffold(
       backgroundColor: JsnBrand.ivory,
-      appBar: AppBar(
-        titleSpacing: 16,
-        title: Row(
-          children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: JsnBrand.amber,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.menu_book_rounded,
-                size: 18,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'JSN English Learning',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+      body: RefreshIndicator(
+        color: JsnBrand.navy,
+        backgroundColor: Colors.white,
+        onRefresh: _loadData,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          slivers: [
+            // --- OLD-STYLE LIGHT SLIVER APP BAR ---
+            SliverAppBar(
+              backgroundColor: JsnBrand.ivory,
+              scrolledUnderElevation: 0,
+              expandedHeight: 68,
+              floating: true,
+              pinned: true,
+              flexibleSpace: FlexibleSpaceBar(
+                titlePadding: const EdgeInsets.only(left: 20, bottom: 14),
+                title: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        color: JsnBrand.navy,
+                        child: Image.asset(
+                          'assets/app_icon.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.menu_book_rounded,
+                            size: 15,
+                            color: JsnBrand.amber,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    const Text(
+                      'JSN English Learning',
+                      style: TextStyle(
+                        color: JsnBrand.navy,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  'Online Test Series',
-                  style: TextStyle(fontSize: 11, color: Color(0xFFFCD34D)),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: IconButton(
+                    tooltip: 'Sign Out',
+                    onPressed: _handleLogout,
+                    icon: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: JsnBrand.border),
+                      ),
+                      child: const Icon(
+                        Icons.logout_rounded,
+                        size: 17,
+                        color: JsnBrand.navy,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: _handleLogout,
-            tooltip: 'Sign Out',
-            icon: const Icon(Icons.logout_rounded, size: 20),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        color: JsnBrand.navy,
-        onRefresh: _loadData,
-        child: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: JsnBrand.navy),
+
+            if (_isLoading)
+              const SliverFillRemaining(
+                child: Center(
+                  child: CircularProgressIndicator(color: JsnBrand.navy),
+                ),
               )
-            : _errorMessage.isNotEmpty
-                ? ListView(
-                    padding: const EdgeInsets.all(24),
+            else if (_errorMessage.isNotEmpty)
+              SliverFillRemaining(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 60),
-                      const Icon(
-                        Icons.wifi_off_rounded,
-                        size: 48,
-                        color: JsnBrand.slate,
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: JsnBrand.border),
+                        ),
+                        child: const Icon(
+                          Icons.wifi_off_rounded,
+                          size: 36,
+                          color: JsnBrand.slate,
+                        ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       Text(
                         _errorMessage,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: JsnBrand.slate),
+                        style: const TextStyle(
+                          color: JsnBrand.slate,
+                          fontSize: 14,
+                        ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       ElevatedButton(
                         onPressed: _loadData,
-                        child: const Text('Retry'),
+                        child: const Text('Retry Connection'),
                       ),
                     ],
-                  )
-                : ListView(
-                    padding: const EdgeInsets.all(16),
+                  ),
+                ),
+              )
+            else ...[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (_user != null) _buildStudentBanner(),
-                      const SizedBox(height: 14),
-                      _buildCourseTabs(),
-                      const SizedBox(height: 12),
-                      if (!_hasTabAccess)
-                        _buildLockedCard()
-                      else ...[
-                        _buildSearchAndUnits(),
-                        const SizedBox(height: 14),
-                        if (_filteredTests.isEmpty)
-                          Container(
-                            padding: const EdgeInsets.all(32),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: JsnBrand.border),
-                            ),
-                            child: const Text(
-                              'No tests available for this selection yet.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: JsnBrand.slate),
-                            ),
-                          )
-                        else
-                          ..._filteredTests.map(
-                            (test) => _buildTestCard(
-                              test as Map<String, dynamic>,
-                            ),
-                          ),
+                      if (_user != null) ...[
+                        _buildStudentHero(),
+                        const SizedBox(height: 18),
                       ],
+                      _buildCourseSegmentBar(),
+                      const SizedBox(height: 14),
+                      if (_hasTabAccess) _buildSearchAndUnits(),
                     ],
                   ),
+                ),
+              ),
+              if (!_hasTabAccess)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  sliver: SliverToBoxAdapter(child: _buildLockedCard()),
+                )
+              else if (filtered.isEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  sliver: SliverToBoxAdapter(
+                    child: Container(
+                      padding: const EdgeInsets.all(36),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: JsnBrand.border),
+                      ),
+                      child: const Column(
+                        children: [
+                          Icon(
+                            Icons.assignment_outlined,
+                            size: 36,
+                            color: JsnBrand.slate,
+                          ),
+                          SizedBox(height: 10),
+                          Text(
+                            'No tests match your current filter.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: JsnBrand.slate,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final test = filtered[index] as Map<String, dynamic>;
+                        return _AnimatedTestCard(
+                          key: ValueKey(test['_id'] ?? index),
+                          index: index,
+                          test: test,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    TestDetailsScreen(test: test),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      childCount: filtered.length,
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildStudentBanner() {
-    final name = _user?['name'] ?? 'Student';
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: JsnBrand.navy,
-        borderRadius: BorderRadius.circular(14),
+  Widget _buildStudentHero() {
+    final name = (_user?['name'] ?? 'Scholar').toString();
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, (1 - value) * 10),
+          child: child,
+        ),
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: JsnBrand.amber,
-            child: Text(
-              name.toString().isNotEmpty
-                  ? name.toString()[0].toUpperCase()
-                  : 'S',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [JsnBrand.navy, JsnBrand.navyLight],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: JsnBrand.navy.withValues(alpha: 0.14),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: JsnBrand.amber,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                name.isNotEmpty ? name[0].toUpperCase() : 'S',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Welcome, $name',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome back, $name',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _hasAnyAccess
-                      ? 'Active Courses: ${_activeCourses.join(', ').replaceAll('_', ' ')}'
-                      : 'Account status: Pending Admin Approval',
-                  style: TextStyle(
-                    color: _hasAnyAccess
-                        ? const Color(0xFFFCD34D)
-                        : const Color(0xFFFDE68A),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        _hasAnyAccess
+                            ? Icons.verified_rounded
+                            : Icons.hourglass_top_rounded,
+                        size: 14,
+                        color: const Color(0xFFFCD34D),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          _hasAnyAccess
+                              ? _activeCourses
+                                  .join(' · ')
+                                  .replaceAll('_', ' ')
+                              : 'Awaiting Admin Approval',
+                          style: const TextStyle(
+                            color: Color(0xFFFCD34D),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCourseTabs() {
+  Widget _buildCourseSegmentBar() {
     return SizedBox(
-      height: 40,
+      height: 42,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _courseTabs.length,
@@ -341,78 +484,46 @@ class _HomeScreenState extends State<HomeScreen> {
           final tab = _courseTabs[index];
           final code = tab['code']!;
           final selected = _selectedCourse == code;
-          return ChoiceChip(
-            label: Text(tab['label']!),
-            selected: selected,
-            selectedColor: JsnBrand.navy,
-            backgroundColor: Colors.white,
-            labelStyle: TextStyle(
-              color: selected ? Colors.white : JsnBrand.navy,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
-            side: BorderSide(
-              color: selected ? JsnBrand.navy : JsnBrand.border,
-            ),
-            onSelected: (_) {
+          return GestureDetector(
+            onTap: () {
+              HapticFeedback.selectionClick();
               setState(() {
                 _selectedCourse = code;
                 _selectedUnit = 0;
               });
             },
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildLockedCard() {
-    final pending =
-        _selectedCourse != 'ALL' && _isCoursePending(_selectedCourse);
-    final label = _courseTabs.firstWhere(
-      (c) => c['code'] == _selectedCourse,
-    )['label']!;
-
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: JsnBrand.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.lock_outline_rounded, color: JsnBrand.amberDark),
-          const SizedBox(height: 10),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: JsnBrand.navy,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _selectedCourse == 'ALL'
-                ? 'Your registration is awaiting admin approval. Once approved for any course, your tests will appear here.'
-                : pending
-                    ? 'Your request for this course is pending admin approval.'
-                    : 'You do not currently have access to this course. Request access for admin approval.',
-            style: const TextStyle(fontSize: 13, color: JsnBrand.slate),
-          ),
-          if (_selectedCourse != 'ALL' && !pending) ...[
-            const SizedBox(height: 14),
-            ElevatedButton(
-              onPressed:
-                  _requestBusy ? null : () => _requestCourse(_selectedCourse),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: selected ? JsnBrand.navy : Colors.white,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(
+                  color: selected ? JsnBrand.navy : JsnBrand.border,
+                ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: JsnBrand.navy.withValues(alpha: 0.14),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
+              ),
+              alignment: Alignment.center,
               child: Text(
-                _requestBusy ? 'Submitting...' : 'Request Course Access',
+                tab['label']!,
+                style: TextStyle(
+                  color: selected ? Colors.white : JsnBrand.navy,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }
@@ -427,19 +538,23 @@ class _HomeScreenState extends State<HomeScreen> {
             hintStyle: const TextStyle(fontSize: 13, color: JsnBrand.slate),
             prefixIcon: const Icon(
               Icons.search_rounded,
-              size: 18,
+              size: 19,
               color: JsnBrand.slate,
             ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: JsnBrand.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: JsnBrand.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: JsnBrand.navy, width: 1.4),
             ),
           ),
         ),
@@ -452,20 +567,32 @@ class _HomeScreenState extends State<HomeScreen> {
             separatorBuilder: (_, _) => const SizedBox(width: 6),
             itemBuilder: (context, idx) {
               final selected = _selectedUnit == idx;
-              return ChoiceChip(
-                label: Text(idx == 0 ? 'All Units' : 'Unit $idx'),
-                selected: selected,
-                selectedColor: JsnBrand.amberDark,
-                backgroundColor: Colors.white,
-                labelStyle: TextStyle(
-                  color: selected ? Colors.white : JsnBrand.slate,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectedUnit = idx);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: selected ? JsnBrand.amberDark : Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: selected ? JsnBrand.amberDark : JsnBrand.border,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    idx == 0 ? 'All Units' : 'Unit $idx',
+                    style: TextStyle(
+                      color: selected ? Colors.white : JsnBrand.slate,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-                side: BorderSide(
-                  color: selected ? JsnBrand.amberDark : JsnBrand.border,
-                ),
-                onSelected: (_) => setState(() => _selectedUnit = idx),
               );
             },
           ),
@@ -474,95 +601,272 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildTestCard(Map<String, dynamic> test) {
-    final unit = test['unitNumber'];
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: JsnBrand.border),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => TestDetailsScreen(test: test),
+  Widget _buildLockedCard() {
+    final pending =
+        _selectedCourse != 'ALL' && _isCoursePending(_selectedCourse);
+    final label = _courseTabs.firstWhere(
+      (c) => c['code'] == _selectedCourse,
+    )['label']!;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 260),
+      child: Container(
+        key: ValueKey(_selectedCourse),
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: JsnBrand.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.lock_outline_rounded,
+                color: JsnBrand.amberDark,
+                size: 22,
+              ),
             ),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+            const SizedBox(height: 14),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: JsnBrand.navy,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _selectedCourse == 'ALL'
+                  ? 'Your registration is awaiting admin approval. Once approved for any course, your tests will appear here.'
+                  : pending
+                      ? 'Your request for this course is pending admin approval.'
+                      : 'You do not currently have access to this course. Request access for admin approval.',
+              style: const TextStyle(
+                fontSize: 13,
+                color: JsnBrand.slate,
+                height: 1.5,
+              ),
+            ),
+            if (_selectedCourse != 'ALL' && !pending) ...[
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed:
+                    _requestBusy ? null : () => _requestCourse(_selectedCourse),
+                child: Text(
+                  _requestBusy ? 'Submitting...' : 'Request Course Access',
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AnimatedTestCard extends StatelessWidget {
+  final int index;
+  final Map<String, dynamic> test;
+  final VoidCallback onTap;
+
+  const _AnimatedTestCard({
+    super.key,
+    required this.index,
+    required this.test,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = test['unitNumber'];
+    final delayMs = (index * 45).clamp(0, 270);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 340 + delayMs),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, (1 - value) * 14),
+          child: child,
+        ),
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: JsnBrand.border),
+          boxShadow: [
+            BoxShadow(
+              color: JsnBrand.navy.withValues(alpha: 0.03),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: JsnBrand.navy,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      test['examType']?.toString() ?? 'TRB',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (unit != null) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        'Unit $unit',
-                        style: const TextStyle(
-                          color: JsnBrand.amberDark,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: JsnBrand.navy,
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        child: Text(
+                          test['examType']?.toString() ?? 'TRB',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
+                      if (unit != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFEF3C7),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            'Unit $unit',
+                            style: const TextStyle(
+                              color: JsnBrand.amberDark,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: JsnBrand.ivory,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 15,
+                          color: JsnBrand.navy,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    test['title']?.toString() ?? 'Online Test',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: JsnBrand.navy,
+                      height: 1.3,
                     ),
-                  ],
-                  const Spacer(),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14,
-                    color: JsnBrand.slate,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.book_outlined,
+                        size: 14,
+                        color: JsnBrand.amberDark,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          test['subject']?.toString() ?? '',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: JsnBrand.slate,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      _MetaPill(
+                        icon: Icons.schedule_rounded,
+                        label: '${test['durationInMinutes'] ?? 30} Mins',
+                      ),
+                      const SizedBox(width: 10),
+                      _MetaPill(
+                        icon: Icons.check_circle_outline_rounded,
+                        label: '${test['totalQuestions'] ?? 0} Questions',
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Text(
-                test['title']?.toString() ?? 'Online Test',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: JsnBrand.navy,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${test['subject'] ?? ''} · ${test['durationInMinutes'] ?? 30} Mins · ${test['totalQuestions'] ?? 0} Questions',
-                style: const TextStyle(fontSize: 12, color: JsnBrand.slate),
-              ),
-            ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _MetaPill({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: JsnBrand.ivory,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: JsnBrand.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: JsnBrand.slate),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: JsnBrand.slate,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
