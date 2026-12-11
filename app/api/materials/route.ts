@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/config/dbConnect";
+import { requireAdmin } from "@/config/auth";
 import Material from "@/models/material.model";
 import { s3 } from "@/config/s3";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
@@ -16,7 +17,6 @@ const formatBytes = (bytes: number) => {
 export async function GET() {
   try {
     await connectDB();
-    // ✅ ADDED: price and viewCount to the selection for the frontend grid
     const materials = await Material.find({ isActive: true })
       .select(
         "title subject examType fileSize downloadCount viewCount price createdAt",
@@ -26,25 +26,37 @@ export async function GET() {
 
     return NextResponse.json(materials);
   } catch (error) {
+    console.error("Materials GET Error:", error);
     return NextResponse.json({ message: "Sync failed" }, { status: 500 });
   }
 }
 
 export async function POST(req: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     const formData = await req.formData();
-    const title = formData.get("title") as string;
-    const subject = formData.get("subject") as string;
-    const examType = formData.get("examType") as string;
-    const description = formData.get("description") as string;
-    const price = formData.get("price") as string; // ✅ NEW: Extract price
-    const file = formData.get("file") as File;
-    const totalPages = formData.get("totalPages") as string;
-    // ✅ UPDATED: Validation to include price
-    if (!title || !subject || !examType || !file || !price) {
+    const title = (formData.get("title") as string | null)?.trim();
+    const subject = (formData.get("subject") as string | null)?.trim();
+    const examType = (formData.get("examType") as string | null)?.trim();
+    const description = (formData.get("description") as string | null)?.trim() || "";
+    const price = formData.get("price") as string | null;
+    const file = formData.get("file") as File | null;
+    const totalPages = formData.get("totalPages") as string | null;
+
+    if (!title || !subject || !examType || !file || price === null) {
       return NextResponse.json(
         { message: "Required fields (including price) missing" },
         { status: 400 },
+      );
+    }
+
+    const bucket = process.env.AWS_S3_BUCKET;
+    if (!bucket) {
+      return NextResponse.json(
+        { message: "Storage is not configured" },
+        { status: 500 },
       );
     }
 
@@ -52,10 +64,9 @@ export async function POST(req: Request) {
     const fileSize = formatBytes(file.size);
     const fileKey = `materials/${crypto.randomUUID()}.pdf`;
 
-    // 1. Upload to S3
     await s3.send(
       new PutObjectCommand({
-        Bucket: process.env.AWS_S3_BUCKET!,
+        Bucket: bucket,
         Key: fileKey,
         Body: buffer,
         ContentType: "application/pdf",
@@ -64,7 +75,6 @@ export async function POST(req: Request) {
 
     await connectDB();
 
-    // 2. Save to DB with price
     const material = await Material.create({
       title,
       subject,
@@ -73,12 +83,12 @@ export async function POST(req: Request) {
       pdfKey: fileKey,
       fileSize,
       price: Number(price),
-      totalPages: Number(totalPages),
+      totalPages: Number(totalPages) || 0,
     });
 
     return NextResponse.json(material, { status: 201 });
   } catch (error) {
-    console.error("Upload error:", error);
+    console.error("Material upload error:", error);
     return NextResponse.json(
       { message: "Internal server error" },
       { status: 500 },

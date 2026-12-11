@@ -11,9 +11,6 @@ const TestSchema = new Schema(
   {
     title: { type: String, required: true, trim: true },
     description: { type: String },
-
-    // Keep the existing examType field so current records and clients continue
-    // to work. courseCode provides a stable grouping key for the new UI.
     examType: {
       type: String,
       enum: ["UG TRB", "PG TRB", "NET", "SET"],
@@ -21,8 +18,14 @@ const TestSchema = new Schema(
     },
     courseCode: {
       type: String,
-      enum: ["UG_TRB", "PG_TRB", "NET_SET"],
+      enum: ["UG_TRB", "PG_TRB", "NET_SET", "ALL"],
       default: null,
+      index: true,
+    },
+    courseCodes: {
+      type: [String],
+      enum: ["UG_TRB", "PG_TRB", "NET_SET", "ALL"],
+      default: [],
       index: true,
     },
     unitNumber: {

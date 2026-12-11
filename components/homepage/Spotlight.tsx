@@ -1,127 +1,129 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import {
-    IndianRupee,
-    BookOpen,
-    ClipboardCheck,
-    ArrowRight,
-    Sparkles
+  IndianRupee,
+  BookOpen,
+  ClipboardCheck,
+  ArrowRight,
 } from "lucide-react";
 
-const infoCards = [
-    {
-        title: "Course Fee Structure",
-        icon: IndianRupee,
-        type: "list",
-        details: [
-            { label: "Online Class Alone", price: "₹7,999" },
-            { label: "Class + Website Test", price: "₹8,999" },
-            { label: "Test Series Only", price: "₹1,999" }
-        ],
-        tag: "UG TRB 2026-27",
-        highlight: true
-    },
-    {
-        title: "Test Portions",
-        icon: ClipboardCheck,
-        type: "text",
-        details: "Unit-wise cumulative tests covering Chaucer to Post-Modernism. Weekly schedule updated in portal.",
-        tag: "Weekly Update",
-        highlight: false
-    },
-    {
-        title: "Class Portions",
-        icon: BookOpen,
-        type: "text",
-        details: "Ongoing: Unit IX & X (American & Commonwealth Literature). Morning/Evening batches available.",
-        tag: "Live Now",
-        highlight: false
-    }
+const feePlans = [
+  { label: "Online Class Alone", price: "₹7,999" },
+  { label: "Class + Website Test Series", price: "₹8,999" },
+  { label: "Website Test Series Only", price: "₹1,999" },
 ];
 
 export default function SpotlightAnnouncements() {
-    return (
-        <section className="py-24 bg-white relative overflow-hidden">
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
+  return (
+    <section className="py-20 bg-[#FAF9F6] border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+            Academic Programs
+          </p>
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#0F213B] mt-2">
+            Course Structure & Syllabus Schedule
+          </h2>
+          <p className="mt-3 text-slate-600 text-sm md:text-base">
+            Structured coaching batches and cumulative unit-wise test series
+            designed for UG TRB, PG TRB, UGC-NET, and TNSET aspirants.
+          </p>
+        </div>
 
-                {/* --- Section Heading --- */}
-                <div className="flex flex-col items-center text-center mb-20">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-[10px] font-black uppercase tracking-widest mb-4 border border-orange-100"
-                    >
-                        <Sparkles className="w-3 h-3 fill-orange-600" /> Spotlight Announcements
-                    </motion.div>
-                    <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter leading-none">
-                        Course Plans & <span className="text-blue-600">Syllabus.</span>
-                    </h2>
-                </div>
-
-                {/* --- Content Grid --- */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
-                    {infoCards.map((item, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="flex flex-col items-center text-center group"
-                        >
-                            {/* Icon Container */}
-                            <div className={`w-20 h-20 rounded-[2.5rem] flex items-center justify-center mb-8 transition-all duration-500 
-                                ${item.highlight
-                                    ? 'bg-orange-500 text-white shadow-xl shadow-orange-200 scale-110'
-                                    : 'bg-slate-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white'}`}>
-                                <item.icon className="w-8 h-8" />
-                            </div>
-
-                            {/* Tag */}
-                            <span className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 mb-3">
-                                {item.tag}
-                            </span>
-
-                            {/* Title */}
-                            <h3 className="text-2xl font-black text-slate-900 tracking-tight mb-6">
-                                {item.title}
-                            </h3>
-
-                            {/* Details Area */}
-                            <div className="w-full flex-1">
-                                {/* Fix: Use Array.isArray to satisfy TypeScript */}
-                                {Array.isArray(item.details) ? (
-                                    <div className="space-y-2">
-                                        {item.details.map((d: any, i: number) => (
-                                            <div key={i} className="flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100 hover:border-orange-200 transition-colors">
-                                                <span className="text-[10px] font-black uppercase text-slate-500 text-left leading-tight max-w-[100px]">{d.label}</span>
-                                                <span className="text-lg font-black text-slate-900 tracking-tighter">{d.price}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <p className="text-sm leading-relaxed font-bold text-slate-500 px-4">
-                                        {item.details}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* Footer Link for Fee Card */}
-                            {item.highlight && (
-                                <Link
-                                    href="/pricing"
-                                    className="mt-8 flex items-center gap-2 text-orange-600 font-black text-[10px] uppercase tracking-widest group/link"
-                                >
-                                    Full Pricing Structure
-                                    <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
-                                </Link>
-                            )}
-                        </motion.div>
-                    ))}
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Course Fee Structure */}
+          <div className="bg-white rounded-xl border-2 border-[#0F213B] p-7 flex flex-col shadow-xs">
+            <div className="flex items-center justify-between mb-5">
+              <div className="w-11 h-11 rounded-lg bg-[#0F213B] text-white flex items-center justify-center">
+                <IndianRupee className="w-5 h-5" />
+              </div>
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                UG TRB 2026–27
+              </span>
             </div>
-        </section>
-    );
+            <h3 className="text-xl font-serif font-bold text-[#0F213B] mb-4">
+              Course Fee Structure
+            </h3>
+            <div className="space-y-2.5 flex-1">
+              {feePlans.map((d) => (
+                <div
+                  key={d.label}
+                  className="flex justify-between items-center bg-[#FAF9F6] px-4 py-3 rounded-lg border border-slate-200"
+                >
+                  <span className="text-xs font-medium text-slate-700">
+                    {d.label}
+                  </span>
+                  <span className="text-base font-bold text-[#0F213B]">
+                    {d.price}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <Link
+              href="/pricing"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-800 transition-colors"
+            >
+              View Full Fee Details
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Test Portions */}
+          <div className="bg-white rounded-xl border border-slate-200 p-7 flex flex-col">
+            <div className="flex items-center justify-between mb-5">
+              <div className="w-11 h-11 rounded-lg bg-slate-100 text-[#0F213B] flex items-center justify-center">
+                <ClipboardCheck className="w-5 h-5" />
+              </div>
+              <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
+                Weekly Update
+              </span>
+            </div>
+            <h3 className="text-xl font-serif font-bold text-[#0F213B] mb-3">
+              Test Series Portions
+            </h3>
+            <p className="text-sm leading-relaxed text-slate-600 flex-1">
+              Unit-wise cumulative assessments covering Chaucer to
+              Post-Modernism, Literary Criticism, and Indian Writing in English.
+              Weekly test schedules are published inside the student portal.
+            </p>
+            <Link
+              href="/online-tests"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#0F213B] hover:text-amber-700 transition-colors"
+            >
+              Explore Online Tests
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Class Portions */}
+          <div className="bg-white rounded-xl border border-slate-200 p-7 flex flex-col">
+            <div className="flex items-center justify-between mb-5">
+              <div className="w-11 h-11 rounded-lg bg-slate-100 text-[#0F213B] flex items-center justify-center">
+                <BookOpen className="w-5 h-5" />
+              </div>
+              <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Live Batches
+              </span>
+            </div>
+            <h3 className="text-xl font-serif font-bold text-[#0F213B] mb-3">
+              Ongoing Class Portions
+            </h3>
+            <p className="text-sm leading-relaxed text-slate-600 flex-1">
+              Currently covering Unit IX &amp; X (American &amp; Commonwealth
+              Literature) with annotated notes and recorded lecture support.
+              Dedicated morning and evening batches are available.
+            </p>
+            <Link
+              href="/materials"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#0F213B] hover:text-amber-700 transition-colors"
+            >
+              Browse Study Materials
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }

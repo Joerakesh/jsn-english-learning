@@ -4,286 +4,314 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import {
-    Loader2,
-    BookOpen,
-    Award,
-    FileSearch,
-    Package,
-    ArrowUpRight,
-    Zap,
-    MessageCircle,
-    UserCheck,
-    ChevronRight,
-    ShieldCheck,
-    MapPin // <-- Added missing import here
+  Loader2,
+  BookOpen,
+  Award,
+  Package,
+  ArrowUpRight,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  MonitorPlay,
 } from "lucide-react";
 
+const COURSE_LABELS: Record<string, string> = {
+  UG_TRB: "UG TRB English",
+  PG_TRB: "PG TRB English",
+  NET_SET: "NET / SET English",
+};
+
 export default function StudentDashboard() {
-    const router = useRouter();
-    const [loading, setLoading] = useState(true);
-    const [user, setUser] = useState<any>(null);
-    const [dashboardData, setDashboardData] = useState({ orders: [], testResults: [] });
-    const [activeTab, setActiveTab] = useState<"TESTS" | "MATERIALS">("TESTS");
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<any>(null);
+  const [dashboardData, setDashboardData] = useState<{
+    orders: any[];
+    testResults: any[];
+  }>({ orders: [], testResults: [] });
+  const [activeTab, setActiveTab] = useState<"TESTS" | "MATERIALS">("TESTS");
 
-    // --- Enrollment Steps Data ---
-    const enrollmentSteps = [
-        { id: "01", title: "Account Active", desc: "Profile created successfully.", icon: <UserCheck className="text-emerald-500" />, completed: true },
-        { id: "02", title: "Notify Admin", desc: "Alert Dr. Nathan of your registration.", icon: <Zap className="text-orange-500" />, action: "NOTIFY" },
-        { id: "03", title: "WhatsApp Sync", desc: "Finalize batch allocation.", icon: <MessageCircle className="text-blue-500" />, action: "WHATSAPP" },
-    ];
-
-    useEffect(() => {
-        const fetchDashboardData = async () => {
-            try {
-                const authRes = await axios.get("/api/auth/me");
-                const currentUser = authRes.data.user;
-                if (!currentUser) return router.replace("/login?redirect=/dashboard");
-                setUser(currentUser);
-
-                const userId = currentUser._id || currentUser.id;
-                const dashRes = await axios.get(`/api/user/dashboard?userId=${userId}`);
-                setDashboardData(dashRes.data);
-            } catch (error) {
-                console.error("Dashboard Sync Error:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchDashboardData();
-    }, [router]);
-
-    const handleNotifyAdmin = async () => {
-        try {
-            // Mock API call to notify admin
-            alert("Notification sent to Dr. Nathan! Please proceed to WhatsApp for faster processing.");
-        } catch (e) { console.error(e); }
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const [authRes, dashRes] = await Promise.all([
+          axios.get("/api/auth/me"),
+          axios.get("/api/user/dashboard").catch(() => ({ data: null })),
+        ]);
+        const currentUser = authRes.data?.user;
+        if (!currentUser) {
+          router.replace("/login?redirect=/user/dashboard");
+          return;
+        }
+        setUser(currentUser);
+        if (dashRes?.data) {
+          setDashboardData(dashRes.data);
+        }
+      } catch (error) {
+        console.error("Dashboard Sync Error:", error);
+      } finally {
+        setLoading(false);
+      }
     };
+    fetchDashboardData();
+  }, [router]);
 
-    const handleWhatsAppSync = () => {
-        const msg = `Hello Dr. Nathan, I am ${user?.name}. I have registered on the JSN website and notified the admin. Please allocate my batch.`;
-        window.open(`https://wa.me/919843287913?text=${encodeURIComponent(msg)}`, "_blank");
-    };
-
-    if (loading) return <LoadingState />;
-
+  if (loading) {
     return (
-        <main className="min-h-screen bg-[#FDFEFF] pb-24 pt-32">
-            <div className="max-w-7xl mx-auto px-6">
-
-                {/* --- TOP HEADER & ACTIONS --- */}
-                <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 mb-12">
-                    <div>
-                        <h1 className="text-4xl md:text-6xl font-black text-[#0F172A] tracking-tighter">
-                            Welcome, <span className="text-blue-600 italic font-serif font-normal">{user?.name?.split(' ')[0]}</span>
-                        </h1>
-                        <p className="text-slate-400 font-bold text-xs uppercase tracking-[0.3em] mt-2">Student ID: #{user?._id?.slice(-6).toUpperCase()}</p>
-                    </div>
-
-                    {/* Quick WhatsApp Support */}
-                    <button
-                        onClick={handleWhatsAppSync}
-                        className="flex items-center gap-3 bg-emerald-500 text-white px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-emerald-600 transition-all shadow-xl shadow-emerald-500/20"
-                    >
-                        <MessageCircle size={18} /> Support Desk
-                    </button>
-                </header>
-
-                {/* --- NEW: ENROLLMENT PROGRESS STEPS --- */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-                    {enrollmentSteps.map((step) => (
-                        <div key={step.id} className="bg-white border border-slate-100 p-8 rounded-[2.5rem] relative overflow-hidden group hover:border-blue-200 transition-all shadow-sm">
-                            <span className="absolute -bottom-4 -right-2 text-7xl font-black text-slate-50 opacity-10 group-hover:opacity-20 transition-opacity">{step.id}</span>
-
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center">
-                                    {step.icon}
-                                </div>
-                                <h4 className="text-lg font-black text-[#0F172A]">{step.title}</h4>
-                            </div>
-                            <p className="text-xs font-bold text-slate-400 leading-relaxed mb-6">{step.desc}</p>
-
-                            {step.completed ? (
-                                <div className="flex items-center gap-2 text-emerald-500 text-[10px] font-black uppercase tracking-widest">
-                                    <ShieldCheck size={14} /> Completed
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={step.action === "NOTIFY" ? handleNotifyAdmin : handleWhatsAppSync}
-                                    className="flex items-center gap-2 text-blue-600 text-[10px] font-black uppercase tracking-widest hover:gap-3 transition-all"
-                                >
-                                    Proceed Now <ChevronRight size={14} />
-                                </button>
-                            )}
-                        </div>
-                    ))}
-                </div>
-
-                {/* --- STATS & PERFORMANCE --- */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
-                    <div className="lg:col-span-2">
-                        <div className="flex items-center gap-8 mb-8 border-b border-slate-100">
-                            {["TESTS", "MATERIALS"].map((tab) => (
-                                <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab as any)}
-                                    className={`pb-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all relative ${activeTab === tab ? 'text-blue-600' : 'text-slate-400'
-                                        }`}
-                                >
-                                    {tab === "TESTS" ? "Academic History" : "Resource Shipments"}
-                                    {activeTab === tab && (
-                                        <motion.div layoutId="activeTab" className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-
-                        <AnimatePresence mode="wait">
-                            <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                                {activeTab === "TESTS" ? (
-                                    <TestListView results={dashboardData.testResults} />
-                                ) : (
-                                    <OrderTimelineView orders={dashboardData.orders} /> /* <-- Fixed name here */
-                                )}
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Sidebar Ad/Context */}
-                    <div className="space-y-6">
-                        <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-10 rounded-[3rem] text-white shadow-2xl">
-                            <BookOpen className="mb-6 opacity-50" size={32} />
-                            <h3 className="text-2xl font-black leading-tight mb-4 text-white">Upgrade to Premium?</h3>
-                            <p className="text-sm font-medium text-blue-100 mb-8 leading-relaxed">
-                                Unlock the full test engine and 100+ PDF units by upgrading to the Elite Batch.
-                            </p>
-                            <Link href="/pricing" className="block text-center py-4 bg-white text-blue-600 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:scale-105 transition-transform">
-                                View Plans
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FAF9F6]">
+        <Loader2 className="w-8 h-8 animate-spin text-amber-700" />
+        <p className="text-xs font-medium text-slate-500 mt-3">
+          Loading Student Portal...
+        </p>
+      </div>
     );
-}
+  }
 
+  if (!user) return null;
 
-function LoadingState() {
-    return (
-        <div className="min-h-screen flex flex-col items-center justify-center">
-            <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-4" />
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Loading Dashboard...</p>
-        </div>
-    );
-}
-// --- SUB-VIEWS ---
+  const activeCourses = (user.courseAccess || []).filter(
+    (c: any) => c.status === "active",
+  );
+  const pendingRequests = (user.courseAccessRequests || []).filter(
+    (r: any) => r.status === "pending",
+  );
 
-function TestListView({ results }: { results: any[] }) {
-    if (results.length === 0) return <EmptyState label="No Exams Taken" sub="Start a mock test to track your performance." link="/online-tests" />;
+  return (
+    <main className="min-h-screen bg-[#FAF9F6] py-10 px-5 md:px-8">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="bg-[#0F213B] rounded-2xl p-7 md:p-9 text-white flex flex-col md:flex-row md:items-center justify-between gap-6 border border-slate-800">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              Student Academic Portal
+            </p>
+            <h1 className="text-2xl md:text-3xl font-serif font-bold mt-1">
+              Welcome, {user.name}
+            </h1>
+            <p className="text-sm text-slate-300 mt-1">{user.email}</p>
+          </div>
 
-    return (
-        <div className="grid gap-4">
-            {results.map((res) => (
-                <div key={res._id} className="bg-white p-6 rounded-[2.5rem] border border-slate-100 flex flex-col md:flex-row items-center justify-between group hover:shadow-xl hover:shadow-blue-500/5 transition-all">
-                    <div className="flex items-center gap-6">
-                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${res.score / res.totalMarks >= 0.5 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
-                            <FileSearch size={24} />
-                        </div>
-                        <div>
-                            <h4 className="text-xl font-bold text-[#0F172A]">{res.test?.title}</h4>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">
-                                Attempted on {new Date(res.createdAt).toLocaleDateString()} • {res.test?.examType}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-12 mt-6 md:mt-0">
-                        <div className="text-center">
-                            <p className="text-2xl font-black text-[#0F172A]">{res.score}<span className="text-slate-300 text-sm">/{res.totalMarks}</span></p>
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Total Score</p>
-                        </div>
-                        <Link href={`/test-review/${res._id}`} className="p-4 rounded-2xl bg-slate-900 text-white hover:bg-blue-600 transition-all">
-                            <ArrowUpRight size={20} />
-                        </Link>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function OrderTimelineView({ orders }: { orders: any[] }) {
-    if (orders.length === 0) return <EmptyState label="No Orders Yet" sub="Explore our library to order physical study materials." link="/materials" />;
-
-    return (
-        <div className="space-y-6">
-            {orders.map((order) => (
-                <div key={order._id} className="bg-white p-8 rounded-[3rem] border border-slate-100 shadow-sm">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
-                        <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                                <BookOpen size={24} />
-                            </div>
-                            <div>
-                                <h4 className="text-lg font-bold text-slate-900">{order.material?.title}</h4>
-                                <p className="text-xs text-slate-400">Order ID: #{order._id.slice(-6).toUpperCase()}</p>
-                            </div>
-                        </div>
-                        <div className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest ${order.status === 'DELIVERED' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'
-                            }`}>
-                            {order.status}
-                        </div>
-                    </div>
-
-                    {/* Shipment Tracker Visual */}
-                    <div className="grid grid-cols-4 gap-2">
-                        <div className="h-1.5 rounded-full bg-blue-600" />
-                        <div className={`h-1.5 rounded-full ${order.status !== 'PENDING' ? 'bg-blue-600' : 'bg-slate-100'}`} />
-                        <div className={`h-1.5 rounded-full ${order.status === 'SHIPPED' || order.status === 'DELIVERED' ? 'bg-blue-600' : 'bg-slate-100'}`} />
-                        <div className={`h-1.5 rounded-full ${order.status === 'DELIVERED' ? 'bg-emerald-500' : 'bg-slate-100'}`} />
-                    </div>
-
-                    {order.trackingId && (
-                        <div className="mt-6 flex items-center gap-2 text-xs font-bold text-slate-600">
-                            <MapPin size={14} className="text-blue-600" /> Tracking: <span className="text-[#0F172A]">{order.trackingId}</span>
-                        </div>
-                    )}
-                </div>
-            ))}
-        </div>
-    );
-}
-
-// --- UTILS ---
-
-function StatCard({ icon, label, value, trend, color = 'blue' }: any) {
-    const colors = color === 'orange' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600';
-    return (
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 hover:shadow-lg transition-all">
-            <div className={`w-12 h-12 ${colors} rounded-xl flex items-center justify-center mb-6`}>
-                {icon}
-            </div>
-            <p className="text-4xl font-black text-[#0F172A] tracking-tighter">{value}</p>
-            <div className="flex flex-col mt-1">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{label}</span>
-                <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">{trend}</span>
-            </div>
-        </div>
-    );
-}
-
-function EmptyState({ label, sub, link }: any) {
-    return (
-        <div className="py-20 text-center flex flex-col items-center">
-            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
-                <FileSearch className="text-slate-300" size={32} />
-            </div>
-            <h3 className="text-xl font-bold text-slate-900">{label}</h3>
-            <p className="text-slate-400 text-sm mt-1 mb-8">{sub}</p>
-            <Link href={link} className="px-8 py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition-all">
-                Explore Now
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/online-tests"
+              className="px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-2 transition-colors"
+            >
+              <MonitorPlay size={15} /> Go to Online Tests
             </Link>
+            <Link
+              href="/materials"
+              className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold flex items-center gap-2 transition-colors"
+            >
+              <BookOpen size={15} /> Browse Materials
+            </Link>
+          </div>
         </div>
-    );
+
+        {/* Course Enrollment & Approval Status */}
+        <section className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 className="text-lg font-serif font-bold text-[#0F213B]">
+                Course Access &amp; Approval Status
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Access is granted by the administrator for your enrolled courses.
+              </p>
+            </div>
+            <Link
+              href="/online-tests"
+              className="text-xs font-semibold text-amber-700 hover:text-amber-800"
+            >
+              Request Another Course →
+            </Link>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-4">
+            {["UG_TRB", "PG_TRB", "NET_SET"].map((code) => {
+              const isActive = activeCourses.some(
+                (c: any) => c.course === code,
+              );
+              const isPending = pendingRequests.some(
+                (r: any) => r.course === code,
+              );
+              const rejected = [...(user.courseAccessRequests || [])]
+                .reverse()
+                .find((r: any) => r.course === code && r.status === "rejected");
+
+              return (
+                <div
+                  key={code}
+                  className={`p-4 rounded-lg border ${
+                    isActive
+                      ? "bg-emerald-50/40 border-emerald-200"
+                      : isPending
+                        ? "bg-amber-50/40 border-amber-200"
+                        : "bg-[#FAF9F6] border-slate-200"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="font-semibold text-sm text-[#0F213B]">
+                      {COURSE_LABELS[code]}
+                    </p>
+                    {isActive ? (
+                      <CheckCircle2 size={16} className="text-emerald-600" />
+                    ) : isPending ? (
+                      <Clock size={16} className="text-amber-600" />
+                    ) : rejected ? (
+                      <XCircle size={16} className="text-red-500" />
+                    ) : null}
+                  </div>
+                  <p
+                    className={`text-xs font-medium mt-1.5 ${
+                      isActive
+                        ? "text-emerald-700"
+                        : isPending
+                          ? "text-amber-700"
+                          : rejected
+                            ? "text-red-600"
+                            : "text-slate-500"
+                    }`}
+                  >
+                    {isActive
+                      ? "Approved · Active Access"
+                      : isPending
+                        ? "Pending Admin Approval"
+                        : rejected
+                          ? "Request Not Approved"
+                          : "Not Enrolled"}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Tabs for Test Results & Material Orders */}
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3">
+            <div className="inline-flex bg-[#FAF9F6] p-1 rounded-lg border border-slate-200">
+              <button
+                onClick={() => setActiveTab("TESTS")}
+                className={`px-4 py-2 rounded-md text-xs font-semibold flex items-center gap-2 transition-colors ${
+                  activeTab === "TESTS"
+                    ? "bg-[#0F213B] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Award size={14} /> Test Attempts ({dashboardData.testResults.length})
+              </button>
+              <button
+                onClick={() => setActiveTab("MATERIALS")}
+                className={`px-4 py-2 rounded-md text-xs font-semibold flex items-center gap-2 transition-colors ${
+                  activeTab === "MATERIALS"
+                    ? "bg-[#0F213B] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Package size={14} /> Material Orders ({dashboardData.orders.length})
+              </button>
+            </div>
+          </div>
+
+          {activeTab === "TESTS" ? (
+            dashboardData.testResults.length === 0 ? (
+              <div className="p-10 text-center text-sm text-slate-500">
+                You haven&apos;t completed any online tests yet.{" "}
+                <Link
+                  href="/online-tests"
+                  className="text-amber-700 font-semibold hover:underline"
+                >
+                  Browse available tests
+                </Link>
+                .
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {dashboardData.testResults.map((res: any) => {
+                  const pct = res.totalMarks
+                    ? Math.round((res.score / res.totalMarks) * 100)
+                    : 0;
+                  return (
+                    <div
+                      key={res._id}
+                      className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70"
+                    >
+                      <div>
+                        <p className="font-semibold text-[#0F213B]">
+                          {res.test?.title || "Online Test"}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {res.test?.examType} · {res.test?.subject} ·{" "}
+                          {new Date(res.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <p className="text-sm font-bold text-[#0F213B]">
+                            {res.score} / {res.totalMarks}
+                          </p>
+                          <p className="text-xs text-slate-500">{pct}%</p>
+                        </div>
+                        <Link
+                          href={`/test-review/${res._id}`}
+                          className="px-3.5 py-2 rounded-lg border border-slate-200 hover:border-[#0F213B] text-xs font-semibold text-[#0F213B] flex items-center gap-1"
+                        >
+                          Review <ArrowUpRight size={13} />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )
+          ) : dashboardData.orders.length === 0 ? (
+            <div className="p-10 text-center text-sm text-slate-500">
+              No physical study material orders yet.{" "}
+              <Link
+                href="/materials"
+                className="text-amber-700 font-semibold hover:underline"
+              >
+                Explore study materials
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {dashboardData.orders.map((order: any) => (
+                <div
+                  key={order._id}
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70"
+                >
+                  <div>
+                    <p className="font-semibold text-[#0F213B]">
+                      {order.material?.title || "Study Material"}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Ordered on{" "}
+                      {new Date(order.createdAt).toLocaleDateString()} · ₹
+                      {order.amount}
+                      {order.trackingId
+                        ? ` · Tracking: ${order.trackingId}`
+                        : ""}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-xs font-semibold px-3 py-1 rounded-md w-fit ${
+                      order.status === "PENDING"
+                        ? "bg-amber-50 text-amber-800 border border-amber-200"
+                        : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    }`}
+                  >
+                    {order.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
 }

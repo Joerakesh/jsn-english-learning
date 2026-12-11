@@ -1,25 +1,45 @@
 // app/api/admin/tests/upload/route.ts
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
 import * as XLSX from "xlsx";
 import Test from "@/models/test.model";
-
-const connectDB = async () => {
-  if (mongoose.connection.readyState >= 1) return;
-  await mongoose.connect(process.env.MONGODB_URI as string);
-};
+import { connectDB } from "@/config/dbConnect";
+import { requireAdmin } from "@/config/auth";
+import { TEST_COURSE_CODES, TestCourseCode } from "@/config/courseAccess";
 
 export async function POST(request: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
 
     const formData = await request.formData();
-    const title = formData.get("title") as string;
-    const subject = formData.get("subject") as string;
-    const examType = formData.get("examType") as string;
+    const title = (formData.get("title") as string | null)?.trim() || "";
+    const subject = (formData.get("subject") as string | null)?.trim() || "";
+    const examType = (formData.get("examType") as string | null) || "UG TRB";
     const durationInMinutes =
       parseInt(formData.get("durationInMinutes") as string) || 30;
     const isPremium = formData.get("isPremium") === "true";
+    const unitNumberRaw = parseInt(formData.get("unitNumber") as string);
+    const unitNumber =
+      Number.isInteger(unitNumberRaw) && unitNumberRaw >= 1 && unitNumberRaw <= 10
+        ? unitNumberRaw
+        : null;
+
+    const rawCourseCodes = formData.getAll("courseCodes").map(String);
+    const parsedCourseCodes = [...new Set(rawCourseCodes)].filter(
+      (c): c is TestCourseCode =>
+        (TEST_COURSE_CODES as readonly string[]).includes(c),
+    );
+    const courseCodes: TestCourseCode[] =
+      parsedCourseCodes.length > 0
+        ? parsedCourseCodes
+        : examType === "PG TRB"
+          ? ["PG_TRB"]
+          : examType === "NET" || examType === "SET"
+            ? ["NET_SET"]
+            : ["UG_TRB"];
+
     const file = formData.get("file") as File;
 
     if (!file) {
@@ -32,7 +52,6 @@ export async function POST(request: Request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Parse the workbook (handles .xlsx, .xls and .csv)
     const workbook = XLSX.read(buffer, {
       type: "buffer",
       cellDates: false,
@@ -49,11 +68,13 @@ export async function POST(request: Request) {
       );
     }
 
-    // Save to Database
     const newTest = await Test.create({
       title,
       subject,
       examType,
+      courseCode: courseCodes[0],
+      courseCodes,
+      unitNumber,
       durationInMinutes,
       isPremium,
       questions,

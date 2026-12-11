@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@/config/dbConnect"; // Ensure this path matches your setup
+import { connectDB } from "@/config/dbConnect";
 import Schedule from "@/models/schedule.model";
+import { requireAdmin } from "@/config/auth";
 
-// --- GET: Fetch Schedule for Homepage ---
 export async function GET() {
   try {
     await connectDB();
-    // Fetch the single schedule document
     const schedule = await Schedule.findOne().lean();
 
     if (!schedule) {
@@ -15,6 +14,7 @@ export async function GET() {
 
     return NextResponse.json(schedule, { status: 200 });
   } catch (error) {
+    console.error("Schedule GET Error:", error);
     return NextResponse.json(
       { message: "Failed to fetch schedule" },
       { status: 500 },
@@ -22,17 +22,26 @@ export async function GET() {
   }
 }
 
-// --- POST: Update Schedule (Admin Portal) ---
 export async function POST(req: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
     const data = await req.json();
 
-    // Use findOneAndUpdate with upsert: true.
-    // This updates the existing record, or creates one if the DB is empty.
+    const allowedFields = {
+      ...(data.classUnit !== undefined && { classUnit: String(data.classUnit) }),
+      ...(data.classFromDate !== undefined && { classFromDate: String(data.classFromDate) }),
+      ...(data.classToDate !== undefined && { classToDate: String(data.classToDate) }),
+      ...(data.testUnit !== undefined && { testUnit: String(data.testUnit) }),
+      ...(data.testDate !== undefined && { testDate: String(data.testDate) }),
+      ...(data.isActive !== undefined && { isActive: Boolean(data.isActive) }),
+    };
+
     const updatedSchedule = await Schedule.findOneAndUpdate(
       {},
-      { $set: data },
+      { $set: allowedFields },
       { new: true, upsert: true },
     );
 
@@ -41,6 +50,7 @@ export async function POST(req: Request) {
       { status: 200 },
     );
   } catch (error) {
+    console.error("Schedule POST Error:", error);
     return NextResponse.json(
       { message: "Failed to update schedule" },
       { status: 500 },

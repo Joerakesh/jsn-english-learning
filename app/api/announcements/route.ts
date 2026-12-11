@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/config/dbConnect";
 import Announcement from "@/models/announcement.model";
+import { requireAdmin } from "@/config/auth";
 
 export async function GET(request: Request) {
   try {
@@ -8,13 +9,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const activeOnly = searchParams.get("active") === "true";
 
-    // If activeOnly is true, only fetch active ones. Otherwise, fetch all for the admin.
     const query = activeOnly ? { isActive: true } : {};
-
-    // Fetch the newest announcements first
-    const announcements = await Announcement.find(query).sort({
-      createdAt: -1,
-    });
+    const announcements = await Announcement.find(query)
+      .sort({ createdAt: -1 })
+      .lean();
 
     return NextResponse.json(announcements);
   } catch (error) {
@@ -28,10 +26,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
     const body = await request.json();
+    const message = typeof body.message === "string" ? body.message.trim() : "";
 
-    if (!body.message) {
+    if (!message) {
       return NextResponse.json(
         { message: "Message is required" },
         { status: 400 },
@@ -39,8 +41,8 @@ export async function POST(request: Request) {
     }
 
     const newAnnouncement = await Announcement.create({
-      message: body.message,
-      isActive: true, // Defaults to active when created
+      message,
+      isActive: true,
     });
 
     return NextResponse.json(newAnnouncement, { status: 201 });

@@ -33,11 +33,17 @@ const CourseAccessRequestSchema = new Schema(
 
 const UserSchema = new Schema(
   {
-    name: String,
+    name: { type: String, trim: true },
     email: {
       type: String,
       unique: true,
       required: true,
+      lowercase: true,
+      trim: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
     },
     password: {
       type: String,
@@ -49,21 +55,19 @@ const UserSchema = new Schema(
       enum: ["user", "admin"],
       default: "user",
     },
-
-    // Existing feature-level access is retained for backward compatibility.
+    approvalStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "approved",
+    },
     access: {
       tests: { type: Boolean, default: false },
       materials: { type: Boolean, default: false },
     },
-
-    // Course-level access is explicitly assigned by an admin.
-    // Empty by default so existing accounts can be assigned deliberately.
     courseAccess: {
       type: [CourseAccessSchema],
       default: [],
     },
-
-    // Students can request access; admins review each request.
     courseAccessRequests: {
       type: [CourseAccessRequestSchema],
       default: [],

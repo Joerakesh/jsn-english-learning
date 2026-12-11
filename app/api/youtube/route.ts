@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-// Helper to translate YouTube's ISO 8601 duration (PT1H2M10S) into clean 00:00 format
 function formatDuration(isoDuration: string) {
   const match = isoDuration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
   if (!match) return "0:00";
@@ -24,7 +23,10 @@ export async function GET(request: Request) {
   const API_KEY = process.env.YOUTUBE_API_KEY;
   const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID;
 
-  // STEP 1: Search the channel to get the Video IDs
+  if (!API_KEY || !CHANNEL_ID) {
+    return NextResponse.json([], { status: 200 });
+  }
+
   let searchUrl = `https://www.googleapis.com/youtube/v3/search?key=${API_KEY}&channelId=${CHANNEL_ID}&part=id&order=date&maxResults=15&type=video`;
   if (searchQuery) {
     searchUrl += `&q=${encodeURIComponent(searchQuery)}`;
@@ -35,42 +37,44 @@ export async function GET(request: Request) {
       ? { cache: "no-store" }
       : { next: { revalidate: 3600 } };
 
-    // Fetch IDs
     const searchRes = await fetch(searchUrl, cacheOptions as RequestInit);
-    if (!searchRes.ok)
+    if (!searchRes.ok) {
       return NextResponse.json(
         { error: "Failed to fetch search" },
-        { status: 500 },
+        { status: 502 },
       );
+    }
     const searchData = await searchRes.json();
 
-    // Extract IDs into a comma-separated list
-    const videoIds = searchData.items
-      .map((item: any) => item.id.videoId)
+    const videoIds = (searchData.items || [])
+      .map((item: any) => item.id?.videoId)
+      .filter(Boolean)
       .join(",");
+
     if (!videoIds) return NextResponse.json([]);
 
-    // STEP 2: Ask YouTube for the exact details (Duration & Date) of those specific videos
     const videosUrl = `https://www.googleapis.com/youtube/v3/videos?key=${API_KEY}&id=${videoIds}&part=snippet,contentDetails`;
     const videosRes = await fetch(videosUrl, cacheOptions as RequestInit);
-    if (!videosRes.ok)
+    if (!videosRes.ok) {
       return NextResponse.json(
         { error: "Failed to fetch details" },
-        { status: 500 },
+        { status: 502 },
       );
+    }
 
     const videosData = await videosRes.json();
 
-    // STEP 3: Clean up the data for the mobile app
-    const formattedVideos = videosData.items.map((video: any) => ({
+    const formattedVideos = (videosData.items || []).map((video: any) => ({
       id: video.id,
       title: video.snippet.title,
-      thumbnail: video.snippet.thumbnails.high.url,
+      thumbnail:
+        video.snippet.thumbnails?.high?.url ||
+        video.snippet.thumbnails?.medium?.url ||
+        "",
       publishedAt: video.snippet.publishedAt,
-      duration: formatDuration(video.contentDetails.duration),
+      duration: formatDuration(video.contentDetails?.duration || ""),
     }));
 
-    // Keep them sorted by date
     formattedVideos.sort(
       (a: any, b: any) =>
         new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
@@ -78,6 +82,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(formattedVideos);
   } catch (error) {
+    console.error("YouTube API Error:", error);
     return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

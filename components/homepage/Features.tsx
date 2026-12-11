@@ -1,42 +1,65 @@
 "use client";
-import { motion } from "framer-motion";
+import { BookOpen, GraduationCap, Award, Users } from "lucide-react";
 
 const featureItems = [
-    { title: "Curated Materials", desc: "100+ units of premium study materials updated for the 2026 exam cycle.", icon: "📚" },
-    { title: "Expert Mentorship", desc: "Direct guidance from a Ph.D. qualified UGC-NET & TNSET professional educator.", icon: "🎓" },
-    { title: "Success Record", desc: "Join thousands of successful TRB qualifiers who achieved their dreams with us.", icon: "🏆" },
-    { title: "Supportive Learning", desc: "Individualized attention with doubt-clearing sessions and tracker tools.", icon: "🤝" },
+  {
+    title: "Curated Study Materials",
+    desc: "Over 100 structured units of exam-focused notes updated for the 2026–27 TRB and UGC-NET syllabus.",
+    icon: BookOpen,
+  },
+  {
+    title: "Ph.D. Faculty Mentorship",
+    desc: "Direct academic guidance from a UGC-NET & TNSET qualified Professor of English with 13+ years of experience.",
+    icon: GraduationCap,
+  },
+  {
+    title: "Consistent Results",
+    desc: "Proven 95% qualifying record with thousands of alumni serving in government schools and colleges.",
+    icon: Award,
+  },
+  {
+    title: "Dedicated Doubt Clearing",
+    desc: "Individualized academic attention with regular unit assessments, answer-key reviews, and progress tracking.",
+    icon: Users,
+  },
 ];
 
 export default function Features() {
-    return (
-        <section className="py-24 bg-slate-50 border-y border-slate-100">
-            <div className="max-w-7xl mx-auto px-6">
-                <div className="text-center max-w-3xl mx-auto mb-20">
-                    <span className="text-orange-600 font-black text-[10px] uppercase tracking-[0.3em]">Excellence Redefined</span>
-                    <h2 className="text-4xl md:text-5xl font-black text-slate-950 mt-4 tracking-tight">
-                        Why Professionals Trust <br /> JSN English Learning
-                    </h2>
-                    <p className="mt-6 text-slate-500 font-medium">Experience excellence in TRB preparation with our comprehensive approach, expert guidance, and proven track record.</p>
-                </div>
+  return (
+    <section className="py-20 bg-white border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+            Academic Standard
+          </p>
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#0F213B] mt-2">
+            Why Aspirants Trust JSN English Learning
+          </h2>
+          <p className="mt-3 text-slate-600 text-sm md:text-base">
+            Rigorous syllabus coverage, scholarly precision, and structured
+            testing built specifically for English Literature competitive exams.
+          </p>
+        </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    {featureItems.map((item, idx) => (
-                        <motion.div
-                            key={item.title}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: idx * 0.1 }}
-                            className="bg-white rounded-[2.5rem] p-10 border border-slate-100 hover:border-orange-200 hover:shadow-2xl hover:shadow-orange-500/5 transition-all group relative overflow-hidden"
-                        >
-                            <div className="text-4xl mb-8 group-hover:scale-110 transition-transform">{item.icon}</div>
-                            <h3 className="font-bold text-xl text-slate-950">{item.title}</h3>
-                            <p className="mt-4 text-slate-500 text-sm leading-relaxed font-medium">{item.desc}</p>
-                        </motion.div>
-                    ))}
-                </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {featureItems.map((item) => (
+            <div
+              key={item.title}
+              className="bg-[#FAF9F6] rounded-xl p-7 border border-slate-200 hover:border-amber-300 transition-colors"
+            >
+              <div className="w-11 h-11 rounded-lg bg-[#0F213B] text-amber-400 flex items-center justify-center mb-5">
+                <item.icon className="w-5 h-5" />
+              </div>
+              <h3 className="font-serif font-bold text-lg text-[#0F213B]">
+                {item.title}
+              </h3>
+              <p className="mt-2.5 text-slate-600 text-sm leading-relaxed">
+                {item.desc}
+              </p>
             </div>
-        </section>
-    );
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

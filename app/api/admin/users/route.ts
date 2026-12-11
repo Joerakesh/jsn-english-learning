@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { connectDB } from "@/config/dbConnect";
+import { requireAdmin } from "@/config/auth";
 import User from "@/models/user.model";
-
-const connectDB = async () => {
-  if (mongoose.connection.readyState >= 1) return;
-  await mongoose.connect(process.env.MONGODB_URI as string);
-};
 
 export async function GET() {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
     const users = await User.find().sort({ createdAt: -1 }).select("-password");
     return NextResponse.json(users, { status: 200 });
   } catch (error) {
+    console.error("Fetch Users Error:", error);
     return NextResponse.json(
       { message: "Failed to fetch users" },
       { status: 500 },
@@ -23,8 +23,10 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
-    // ✅ Extract "access" from the incoming JSON instead of "isPaidUser"
     const { name, email, password, role, access } = await req.json();
 
     if (!name || !email || !password) {
@@ -34,7 +36,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const existingUser = await User.findOne({ email });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return NextResponse.json(
         { message: "Email already in use" },
@@ -42,22 +45,25 @@ export async function POST(req: Request) {
       );
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(String(password), 10);
 
     const newUser = await User.create({
-      name,
-      email,
+      name: String(name).trim(),
+      email: normalizedEmail,
       password: hashedPassword,
-      role: role || "user",
-      // ✅ Apply the granular access object directly
+      role: role === "admin" ? "admin" : "user",
       access: access || { tests: false, materials: false },
     });
 
+    const userObj = newUser.toObject();
+    delete (userObj as any).password;
+
     return NextResponse.json(
-      { message: "User created successfully", user: newUser },
+      { message: "User created successfully", user: userObj },
       { status: 201 },
     );
   } catch (error: any) {
+    console.error("Create User Error:", error);
     return NextResponse.json(
       { message: error.message || "Failed to create user" },
       { status: 500 },

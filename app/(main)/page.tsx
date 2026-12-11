@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-// Homepage Components
 import Hero from "@/components/homepage/Hero";
 import AnnouncementMarquee from "@/components/homepage/AnnouncementMarquee";
 import AnnouncementsGrid from "@/components/homepage/AnnouncementsGrid";
@@ -21,7 +20,7 @@ export default function HomePage() {
     const fetchAnnouncements = async () => {
       try {
         const res = await axios.get("/api/announcements?active=true");
-        setAnnouncements(res.data);
+        setAnnouncements(res.data || []);
       } catch (error) {
         console.error("Failed to load announcements", error);
       }
@@ -30,26 +29,17 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="flex flex-col bg-white">
-      {/* Hero & Sliding Marquee wrapper */}
-      <div className="relative">
-        <WelcomePoster />
-        <Hero />
-        <AnnouncementMarquee announcements={announcements} />
-      </div>
-
-      {/* Grid of Announcements */}
-      <AnnouncementsGrid announcements={announcements} />
-      {/* High-level Stats */}
+    <div className="flex flex-col bg-white">
+      <WelcomePoster />
+      <Hero />
+      <AnnouncementMarquee announcements={announcements} />
       <StatsBar />
-      <TextTestimonials />
+      <AnnouncementsGrid announcements={announcements} />
       <SpotlightAnnouncements />
+      <TextTestimonials />
       <SuccessWall />
-      {/* Why Choose Us Features */}
       <Features />
-
-      {/* Founder Section */}
       <FounderProfile />
-    </main>
+    </div>
   );
 }

@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
-const nextConfig = {
+const nextConfig: NextConfig = {
+  allowedDevOrigins: ["100.72.243.67", "localhost", "127.0.0.1"],
   experimental: {
     serverActions: {
-      bodySizeLimit: "50mb", // Set your desired limit here
+      bodySizeLimit: "50mb",
     },
   },
 };
+
 export default nextConfig;

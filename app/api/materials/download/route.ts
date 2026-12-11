@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { s3 } from "@/config/s3";
@@ -9,27 +10,52 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const key = searchParams.get("key");
-    const id = searchParams.get("id"); // Get ID to track analytics
+    const id = searchParams.get("id");
 
-    if (!key)
-      return NextResponse.json({ message: "Key missing" }, { status: 400 });
+    if (!key && !id) {
+      return NextResponse.json(
+        { message: "Material ID or key is required" },
+        { status: 400 },
+      );
+    }
 
-    // Generate URL
+    await connectDB();
+
+    let material = null;
+    if (id) {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return NextResponse.json({ message: "Invalid ID" }, { status: 400 });
+      }
+      material = await Material.findById(id).select("pdfKey isActive");
+    } else if (key) {
+      material = await Material.findOne({ pdfKey: key, isActive: true }).select(
+        "pdfKey isActive",
+      );
+    }
+
+    if (!material || !material.isActive || (key && material.pdfKey !== key)) {
+      return NextResponse.json(
+        { message: "Material not found" },
+        { status: 404 },
+      );
+    }
+
     const command = new GetObjectCommand({
       Bucket: process.env.AWS_S3_BUCKET!,
-      Key: key,
+      Key: material.pdfKey,
     });
 
     const signedUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
-
-    // Log Analytics (Non-blocking)
-    if (id) {
-      await connectDB();
-      await Material.findByIdAndUpdate(id, { $inc: { downloadCount: 1 } });
-    }
+    await Material.findByIdAndUpdate(material._id, {
+      $inc: { downloadCount: 1 },
+    });
 
     return NextResponse.json({ url: signedUrl });
   } catch (error) {
-    return NextResponse.json({ message: "Signed URL failed" }, { status: 500 });
+    console.error("Material Download Error:", error);
+    return NextResponse.json(
+      { message: "Signed URL failed" },
+      { status: 500 },
+    );
   }
 }

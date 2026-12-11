@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@/config/dbConnect"; // Ensure this path matches your DB config
+import mongoose from "mongoose";
+import { connectDB } from "@/config/dbConnect";
 import Testimonial from "@/models/testimonial.model";
+import { requireAdmin } from "@/config/auth";
 
-// --- GET: Fetch Testimonials for the Homepage Slider ---
-export async function GET(req: Request) {
+export async function GET() {
   try {
     await connectDB();
-
-    // Fetch only active testimonials, sorted by newest first
     const testimonials = await Testimonial.find({ isActive: true })
       .sort({ createdAt: -1 })
       .lean();
@@ -22,15 +21,19 @@ export async function GET(req: Request) {
   }
 }
 
-// --- POST: Add a new Testimonial (Admin Portal) ---
 export async function POST(req: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
     const body = await req.json();
 
-    const { name, role, content, rating } = body;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const content = typeof body.content === "string" ? body.content.trim() : "";
+    const role = typeof body.role === "string" ? body.role.trim() : "";
+    const rating = Number(body.rating) || 5;
 
-    // Basic Validation
     if (!name || !content) {
       return NextResponse.json(
         { message: "Name and Content are required fields." },
@@ -42,7 +45,7 @@ export async function POST(req: Request) {
       name,
       role: role || "JSN Aspirant",
       content,
-      rating: rating || 5, // Default to 5 stars if not provided
+      rating: Math.min(5, Math.max(1, rating)),
       isActive: true,
     });
 
@@ -59,19 +62,27 @@ export async function POST(req: Request) {
   }
 }
 
-// Add this to app/api/testimonials/route.ts
 export async function DELETE(req: Request) {
   try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
     await connectDB();
     const url = new URL(req.url);
     const id = url.searchParams.get("id");
 
-    if (!id)
-      return NextResponse.json({ message: "ID required" }, { status: 400 });
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ message: "Valid ID required" }, { status: 400 });
+    }
 
-    await Testimonial.findByIdAndDelete(id);
+    const deleted = await Testimonial.findByIdAndDelete(id);
+    if (!deleted) {
+      return NextResponse.json({ message: "Not found" }, { status: 404 });
+    }
+
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
+    console.error("Testimonial DELETE Error:", error);
     return NextResponse.json({ message: "Delete failed" }, { status: 500 });
   }
 }

@@ -1,73 +1,67 @@
 "use client";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowRight, PlayCircle, GraduationCap } from "lucide-react";
 
 export default function Hero() {
-    return (
-        <section className="relative min-h-screen flex flex-col justify-center items-center text-center pt-15 pb-12 overflow-hidden">
+  return (
+    <section className="relative min-h-[78vh] flex flex-col justify-center items-center text-center py-20 overflow-hidden bg-[#0F213B]">
+      <div className="absolute inset-0 z-0">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover opacity-20"
+        >
+          <source src="/bg-video.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F213B]/90 via-[#0F213B]/75 to-[#0F213B]" />
+      </div>
 
-            {/* --- Cinematic Video Background --- */}
-            <div className="absolute inset-0 z-0 bg-[#0F172A]">
-                {/* Note: Replace this src with your actual video link (e.g., from your S3 bucket).
-                  Using a placeholder library video for now. 
-                */}
-                <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover opacity-30"
-                >
-                    <source src="/bg-video.mp4" type="video/mp4" />
-                </video>
+      <div className="max-w-4xl mx-auto px-6 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-amber-400/30 text-amber-300 text-xs font-medium tracking-wide mb-7">
+            <GraduationCap className="w-4 h-4" />
+            Tamil Nadu&apos;s Premier TRB, UGC-NET & TNSET English Institute
+          </div>
 
-                {/* Gradient Overlay to ensure text readability */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#0F172A]/80 via-[#0F172A]/60 to-[#0F172A]" />
-            </div>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-white leading-tight tracking-tight mb-6">
+            Advancing Your Teaching Career in{" "}
+            <span className="text-amber-400">English Literature</span>
+          </h1>
 
-            <div className="max-w-4xl mx-auto px-6 relative z-10">
+          <p className="text-base sm:text-lg md:text-xl text-slate-200 max-w-2xl mx-auto leading-relaxed">
+            Guided by{" "}
+            <span className="text-white font-semibold">
+              Dr. S. Jerald Sagaya Nathan, Ph.D.
+            </span>{" "}
+            with over 13 years of academic mentorship and 8,000+ successful
+            aspirants across Tamil Nadu.
+          </p>
 
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                >
-                    {/* <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-orange-400 text-xs font-black uppercase tracking-widest mb-8 backdrop-blur-md">
-                        <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
-                        Admissions Open for 2026
-                    </div> */}
-
-                    <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.95] tracking-tighter mb-8">
-                        Master Your <br className="hidden md:block" />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600 italic font-serif">
-                            TRB Dreams
-                        </span>
-                    </h1>
-
-                    <p className="text-lg md:text-2xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-medium">
-                        Join <span className="text-white font-bold">8,000+ aspirants</span> guided by Dr. S. Jerald Sagaya Nathan.
-                        Transform your teaching career with our premium digital resources.
-                    </p>
-
-                    <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
-                        <Link
-                            href="/materials"
-                            className="group bg-orange-500 text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-orange-600 transition-all shadow-[0_0_40px_rgba(249,115,22,0.3)] active:scale-95"
-                        >
-                            Explore Library
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                        <Link
-                            href="/youtube"
-                            className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-white/20 transition-all active:scale-95"
-                        >
-                            <PlayCircle className="w-4 h-4 text-orange-500" /> Video Lectures
-                        </Link>
-                    </div>
-                </motion.div>
-
-            </div>
-        </section>
-    );
+          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+            <Link
+              href="/materials"
+              className="group bg-amber-600 hover:bg-amber-500 text-white px-7 py-3.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors shadow-sm"
+            >
+              Browse Study Materials
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+            <Link
+              href="/online-tests"
+              className="bg-white/10 hover:bg-white/15 text-white border border-white/20 px-7 py-3.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-2.5 transition-colors"
+            >
+              <PlayCircle className="w-4 h-4 text-amber-400" />
+              Online Test Series
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
 }

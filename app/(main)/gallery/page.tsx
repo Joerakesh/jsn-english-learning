@@ -21,7 +21,7 @@ export default function PublicGalleryPage() {
     useEffect(() => {
         const fetchGallery = async () => {
             try {
-                const res = await axios.get("/api/admin/gallery");
+                const res = await axios.get("/api/gallery");
                 setItems(res.data || []);
             } catch (err) {
                 console.error("Fetch Error:", err);
