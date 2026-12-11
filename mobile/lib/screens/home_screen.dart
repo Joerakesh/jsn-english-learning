@@ -174,57 +174,57 @@ class _HomeScreenState extends State<HomeScreen> {
             parent: BouncingScrollPhysics(),
           ),
           slivers: [
-            // --- OLD-STYLE LIGHT SLIVER APP BAR ---
+            // --- CLEAN LIGHT SLIVER APP BAR ---
             SliverAppBar(
               backgroundColor: JsnBrand.ivory,
+              surfaceTintColor: Colors.transparent,
               scrolledUnderElevation: 0,
-              expandedHeight: 68,
               floating: true,
               pinned: true,
-              flexibleSpace: FlexibleSpaceBar(
-                titlePadding: const EdgeInsets.only(left: 20, bottom: 14),
-                title: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(7),
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        color: JsnBrand.navy,
-                        child: Image.asset(
-                          'assets/app_icon.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(
-                            Icons.menu_book_rounded,
-                            size: 15,
-                            color: JsnBrand.amber,
-                          ),
+              titleSpacing: 20,
+              title: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      color: JsnBrand.navy,
+                      child: Image.asset(
+                        'assets/app_icon.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.menu_book_rounded,
+                          size: 16,
+                          color: JsnBrand.amber,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 9),
-                    const Text(
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
                       'JSN English Learning',
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: JsnBrand.navy,
-                        fontSize: 16,
+                        fontSize: 17,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               actions: [
                 Padding(
-                  padding: const EdgeInsets.only(right: 14),
+                  padding: const EdgeInsets.only(right: 16),
                   child: IconButton(
                     tooltip: 'Sign Out',
                     onPressed: _handleLogout,
                     icon: Container(
-                      width: 36,
-                      height: 36,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
@@ -232,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: const Icon(
                         Icons.logout_rounded,
-                        size: 17,
+                        size: 18,
                         color: JsnBrand.navy,
                       ),
                     ),
