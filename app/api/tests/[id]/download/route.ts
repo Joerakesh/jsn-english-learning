@@ -188,7 +188,7 @@ export async function GET(
     const buffer = Buffer.from(arrayBuffer);
     const fileSuffix = withAnswers ? "Answer_Key" : "Question_Paper";
     const safeTitle = test.title
-      .replace(/[^\\x00-\\x7F]/g, "")
+      .replace(/[^\x00-\x7F]/g, "")
       .replace(/[^a-zA-Z0-9_-]+/g, "_")
       .replace(/^_+|_+$/g, "");
     const filename = `${safeTitle || "JSN_Test"}_${fileSuffix}.pdf`;
