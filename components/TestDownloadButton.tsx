@@ -14,7 +14,7 @@ interface TestDownloadButtonProps {
     user: any;
 }
 
-export default function TestDownloadButton({ testId, title, examType, subject, user }: TestDownloadButtonProps) {
+export default function TestDownloadButton({ testId, title, user }: TestDownloadButtonProps) {
     const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
