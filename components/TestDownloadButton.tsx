@@ -5,7 +5,6 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { Loader2, Download, FileText, CheckSquare } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import jsPDF from "jspdf";
 
 interface TestDownloadButtonProps {
     testId: string;
@@ -15,7 +14,7 @@ interface TestDownloadButtonProps {
     user: any;
 }
 
-export default function TestDownloadButton({ testId, title, examType, subject, user }: TestDownloadButtonProps) {
+export default function TestDownloadButton({ testId, title, user }: TestDownloadButtonProps) {
     const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
@@ -25,136 +24,46 @@ export default function TestDownloadButton({ testId, title, examType, subject, u
         e.stopPropagation();
         setIsOpen(false);
 
+        if (!user) {
+            router.push("/login?redirect=/online-tests");
+            return;
+        }
+
         try {
             setIsDownloading(true);
 
-            const res = await axios.get(`/api/admin/tests/${testId}`);
-            const fullTest = res.data;
+            // The student-facing endpoint validates the signed-in user's course access.
+            // It returns the finished PDF, preserving the server-side PDF layout.
+            const response = await axios.get(
+                `/api/tests/${encodeURIComponent(testId)}/download`,
+                {
+                    params: { withAnswers },
+                    responseType: "blob",
+                },
+            );
 
-            if (!fullTest.questions || fullTest.questions.length === 0) {
-                alert("No questions found for this test.");
-                setIsDownloading(false);
-                return;
-            }
+            const pdfBlob = new Blob([response.data], { type: "application/pdf" });
+            const objectUrl = URL.createObjectURL(pdfBlob);
+            const anchor = document.createElement("a");
+            const disposition = response.headers["content-disposition"] as string | undefined;
+            const filenameMatch = disposition?.match(/filename="([^"]+)"/i);
+            const fallbackName = `${title.replace(/[^a-z0-9_-]+/gi, "_")}_${withAnswers ? "Answer_Key" : "Question_Paper"}.pdf`;
 
-            const doc = new jsPDF();
-            const pageHeight = doc.internal.pageSize.getHeight();
-            const pageWidth = doc.internal.pageSize.getWidth();
-            let yPos = 40;
-
-            const drawPageBackground = (isFirstPage: boolean) => {
-                // Page Border
-                doc.setDrawColor(15, 23, 42);
-                doc.setLineWidth(0.5);
-                doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
-
-                // ✅ Watermark - properly centered and diagonal using transform
-                doc.saveGraphicsState();
-                (doc as any).setGState(new (doc as any).GState({ opacity: 0.12 }));
-                doc.setTextColor(15, 23, 42);
-                doc.setFont("times", "bold"); // ✅ Changed to times
-
-                // Line 1: Institution name — centered on page, rotated 45°
-                doc.setFontSize(42);
-                doc.text(
-                    "JSN ENGLISH LEARNING",
-                    pageWidth / 2,
-                    pageHeight / 2 - 8,
-                    { angle: 45, align: "center" }
-                );
-
-                // Line 2: Phone number — slightly below, same angle
-                doc.setFontSize(35);
-                doc.text(
-                    "+91 98432 87913",
-                    pageWidth / 2,
-                    pageHeight / 2 + 12,
-                    { angle: 45, align: "center" }
-                );
-
-                doc.restoreGraphicsState();
-
-                // Footer
-                doc.setTextColor(100, 116, 139);
-                doc.setFontSize(9);
-                doc.setFont("times", "bold"); // ✅ Changed to times
-                doc.text("Dr. S. Jerald Sagaya Nathan - 9843287913", 15, pageHeight - 15);
-                doc.text(`Page ${(doc as any).internal.getNumberOfPages()}`, pageWidth - 15, pageHeight - 15, { align: "right" });
-
-                // Header
-                if (isFirstPage) {
-                    doc.setTextColor(15, 23, 42);
-                    doc.setFontSize(14);
-                    doc.setFont("times", "bold"); // ✅ Changed to times
-                    doc.text(`${examType.toUpperCase()} ENGLISH`, pageWidth / 2, 22, { align: "center" });
-
-                    const documentType = withAnswers ? "Answer Key" : "Question Paper";
-                    doc.setFontSize(11);
-                    doc.setFont("times", "normal"); // ✅ Changed to times
-                    doc.text(`${subject} - ${title} (${documentType})`, pageWidth / 2, 28, { align: "center" });
-
-                    doc.setDrawColor(200, 200, 200);
-                    doc.line(15, 32, pageWidth - 15, 32);
-                }
-            };
-
-            drawPageBackground(true);
-
-            fullTest.questions.forEach((q: any, index: number) => {
-                if (yPos > pageHeight - 40) {
-                    doc.addPage();
-                    drawPageBackground(false);
-                    yPos = 25;
-                }
-
-                // Question text — bold, normal letter spacing
-                doc.setFont("times", "bold"); // ✅ Changed to times
-                doc.setTextColor(15, 23, 42);
-                doc.setFontSize(10.5);
-                const qText = `${index + 1}. ${q.questionText}`;
-                const qLines = doc.splitTextToSize(qText, pageWidth - 30);
-                doc.text(qLines, 15, yPos);
-                yPos += (qLines.length * 6) + 2;
-
-                q.options.forEach((opt: string, optIndex: number) => {
-                    if (yPos > pageHeight - 30) {
-                        doc.addPage();
-                        drawPageBackground(false);
-                        yPos = 25;
-                    }
-
-                    const isCorrect = q.correctAnswer === optIndex;
-                    const letter = String.fromCharCode(65 + optIndex);
-
-                    // Options — normal weight, bold only for correct answer in answer key
-                    if (isCorrect && withAnswers) {
-                        doc.setFont("times", "bold"); // ✅ Changed to times
-                        doc.setTextColor(22, 163, 74); // Green for correct
-                    } else {
-                        doc.setFont("times", "normal"); // ✅ Changed to times
-                        doc.setTextColor(71, 85, 105); // Slate
-                    }
-
-                    doc.setFontSize(10); // Slightly smaller than question for visual hierarchy
-
-                    const baseOptText = opt.startsWith(`${letter})`) ? opt : `${letter}) ${opt}`;
-                    const optText = (isCorrect && withAnswers) ? `${baseOptText}` : baseOptText;
-
-                    const optLines = doc.splitTextToSize(optText, pageWidth - 35);
-                    doc.text(optLines, 20, yPos);
-
-                    yPos += (optLines.length * 5) + 2;
-                });
-
-                yPos += 6;
-            });
-
-            const fileNameSuffix = withAnswers ? "Answer_Key" : "Question_Paper";
-            doc.save(`${title.replace(/\s+/g, '_')}_${fileNameSuffix}.pdf`);
-
+            anchor.href = objectUrl;
+            anchor.download = filenameMatch?.[1] || fallbackName;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(objectUrl);
         } catch (error) {
-            console.error("Download Error:", error);
-            alert("Failed to download document.");
+            console.error("PDF Download Error:", error);
+            if (axios.isAxiosError(error) && error.response?.status === 401) {
+                router.push("/login?redirect=/online-tests");
+            } else if (axios.isAxiosError(error) && error.response?.status === 403) {
+                alert("You do not have active access to this test's course. Please contact the administrator.");
+            } else {
+                alert("Failed to download the PDF. Please try again.");
+            }
         } finally {
             setIsDownloading(false);
         }
@@ -165,12 +74,7 @@ export default function TestDownloadButton({ testId, title, examType, subject, u
         e.stopPropagation();
 
         if (!user) {
-            router.push(`/login?redirect=/online-tests`);
-            return;
-        }
-
-        if (user.role !== 'admin' && !user.access?.tests) {
-            alert("Premium Access Required: You need an approved Test Series account to download test papers. Please contact the administrator.");
+            router.push("/login?redirect=/online-tests");
             return;
         }
 
@@ -179,16 +83,15 @@ export default function TestDownloadButton({ testId, title, examType, subject, u
 
     return (
         <div className="absolute top-6 right-6 z-20">
-            {/* Download Button */}
             <button
                 onClick={handleToggle}
-                className="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 hover:bg-emerald-500 hover:text-white rounded-xl transition-all shadow-sm"
+                disabled={isDownloading}
+                className="w-10 h-10 flex items-center justify-center bg-slate-50 text-slate-400 hover:bg-emerald-500 hover:text-white rounded-xl transition-all shadow-sm disabled:opacity-60"
                 title="Download Options"
             >
                 {isDownloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             </button>
 
-            {/* Dropdown Menu */}
             <AnimatePresence>
                 {isOpen && (
                     <>
@@ -206,7 +109,8 @@ export default function TestDownloadButton({ testId, title, examType, subject, u
                         >
                             <button
                                 onClick={(e) => downloadTestPDF(e, false)}
-                                className="flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 rounded-xl transition-colors group/btn"
+                                disabled={isDownloading}
+                                className="flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 rounded-xl transition-colors group/btn disabled:opacity-60"
                             >
                                 <FileText className="w-4 h-4 text-slate-400 group-hover/btn:text-slate-600" />
                                 <div>
@@ -217,7 +121,8 @@ export default function TestDownloadButton({ testId, title, examType, subject, u
 
                             <button
                                 onClick={(e) => downloadTestPDF(e, true)}
-                                className="flex items-center gap-3 px-4 py-3 text-left hover:bg-emerald-50 rounded-xl transition-colors group/btn"
+                                disabled={isDownloading}
+                                className="flex items-center gap-3 px-4 py-3 text-left hover:bg-emerald-50 rounded-xl transition-colors group/btn disabled:opacity-60"
                             >
                                 <CheckSquare className="w-4 h-4 text-emerald-400 group-hover/btn:text-emerald-600" />
                                 <div>

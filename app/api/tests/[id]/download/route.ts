@@ -1,45 +1,80 @@
-import { NextRequest, NextResponse } from "next/server"; // ✅ Changed to NextRequest
+import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { jsPDF } from "jspdf";
 import Test from "@/models/test.model";
 import { connectDB } from "@/config/dbConnect";
+import { getAuthenticatedUser } from "@/config/courseAccess";
+
+export const runtime = "nodejs";
+
+function getTestCourse(test: { courseCode?: string | null; examType: string }) {
+  if (test.courseCode) return test.courseCode;
+  if (test.examType === "UG TRB") return "UG_TRB";
+  if (test.examType === "PG TRB") return "PG_TRB";
+  if (test.examType === "NET" || test.examType === "SET") return "NET_SET";
+  return null;
+}
 
 export async function GET(
-  req: NextRequest, // ✅ Use NextRequest here
-  { params }: { params: Promise<{ id: string }> }, // ✅ Type params as a Promise
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await connectDB();
+    const currentUser = await getAuthenticatedUser();
 
-    // ✅ Await the params to resolve the ID
-    const resolvedParams = await params;
-    const testId = resolvedParams.id;
-
-    // Check if the user wants answers via query params (?withAnswers=true)
-    const { searchParams } = new URL(req.url);
-    const withAnswers = searchParams.get("withAnswers") === "true";
-
-    // 1. Fetch the test from DB
-    const fullTest = await Test.findById(testId);
-    if (!fullTest || !fullTest.questions || fullTest.questions.length === 0) {
+    if (!currentUser) {
       return NextResponse.json(
-        { message: "No questions found" },
-        { status: 404 },
+        { message: "Authentication required" },
+        { status: 401 },
       );
     }
 
-    // 2. Initialize jsPDF
+    const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ message: "Invalid test ID" }, { status: 400 });
+    }
+
+    await connectDB();
+
+    const test = await Test.findById(id);
+    if (!test || !test.isActive) {
+      return NextResponse.json({ message: "Test not found" }, { status: 404 });
+    }
+
+    // Admins retain access. Students must have an active grant for this test's course.
+    if (currentUser.role !== "admin") {
+      const requiredCourse = getTestCourse(test);
+      const hasCourseAccess = requiredCourse && (currentUser.courseAccess || []).some(
+        (entry: { course: string; status: string }) =>
+          entry.course === requiredCourse && entry.status === "active",
+      );
+
+      if (!hasCourseAccess) {
+        return NextResponse.json(
+          { message: "You do not have access to this test's course" },
+          { status: 403 },
+        );
+      }
+    }
+
+    if (!test.questions || test.questions.length === 0) {
+      return NextResponse.json({ message: "No questions found" }, { status: 404 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const withAnswers = searchParams.get("withAnswers") === "true";
+
     const doc = new jsPDF();
     const pageHeight = doc.internal.pageSize.getHeight();
     const pageWidth = doc.internal.pageSize.getWidth();
     let yPos = 40;
 
-    // --- YOUR EXACT DRAWING LOGIC STARTS HERE ---
     const drawPageBackground = (isFirstPage: boolean) => {
       doc.setDrawColor(15, 23, 42);
       doc.setLineWidth(0.5);
       doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
 
-      // Watermark
+      // Existing JSN watermark.
       doc.saveGraphicsState();
       (doc as any).setGState(new (doc as any).GState({ opacity: 0.12 }));
       doc.setTextColor(15, 23, 42);
@@ -56,8 +91,6 @@ export async function GET(
       });
       doc.restoreGraphicsState();
 
-      // --- FOOTER ---
-      // 1. Standard Info (Slate color)
       doc.setTextColor(100, 116, 139);
       doc.setFontSize(9);
       doc.setFont("times", "bold");
@@ -66,8 +99,6 @@ export async function GET(
         15,
         pageHeight - 20,
       );
-
-      // Page Number (Right aligned)
       doc.text(
         `Page ${(doc as any).internal.getNumberOfPages()}`,
         pageWidth - 15,
@@ -75,32 +106,25 @@ export async function GET(
         { align: "right" },
       );
 
-      // 2. Clickable Links (Blue color)
-      doc.setTextColor(37, 99, 235); // Blue-600 to indicate they are links
+      doc.setTextColor(37, 99, 235);
       doc.setFont("times", "normal");
-
-      // Website Link
       doc.textWithLink("www.jsnenglishlearning.com", 15, pageHeight - 15, {
         url: "https://www.jsnenglishlearning.com",
       });
 
-      // Header
       if (isFirstPage) {
         doc.setTextColor(15, 23, 42);
         doc.setFontSize(14);
         doc.setFont("times", "bold");
-        doc.text(
-          `${fullTest.examType.toUpperCase()} ENGLISH`,
-          pageWidth / 2,
-          22,
-          { align: "center" },
-        );
+        doc.text(`${test.examType.toUpperCase()} ENGLISH`, pageWidth / 2, 22, {
+          align: "center",
+        });
 
         const documentType = withAnswers ? "Answer Key" : "Question Paper";
         doc.setFontSize(11);
         doc.setFont("times", "normal");
         doc.text(
-          `${fullTest.subject} - ${fullTest.title} (${documentType})`,
+          `${test.subject} - ${test.title} (${documentType})`,
           pageWidth / 2,
           28,
           { align: "center" },
@@ -113,7 +137,7 @@ export async function GET(
 
     drawPageBackground(true);
 
-    fullTest.questions.forEach((q: any, index: number) => {
+    test.questions.forEach((question: any, index: number) => {
       if (yPos > pageHeight - 40) {
         doc.addPage();
         drawPageBackground(false);
@@ -123,63 +147,59 @@ export async function GET(
       doc.setFont("times", "bold");
       doc.setTextColor(15, 23, 42);
       doc.setFontSize(10.5);
-      const qText = `${index + 1}. ${q.questionText}`;
-      const qLines = doc.splitTextToSize(qText, pageWidth - 30);
-      doc.text(qLines, 15, yPos);
-      yPos += qLines.length * 6 + 2;
+      const questionLines = doc.splitTextToSize(
+        `${index + 1}. ${question.questionText}`,
+        pageWidth - 30,
+      );
+      doc.text(questionLines, 15, yPos);
+      yPos += questionLines.length * 6 + 2;
 
-      q.options.forEach((opt: string, optIndex: number) => {
+      question.options.forEach((option: string, optionIndex: number) => {
         if (yPos > pageHeight - 30) {
           doc.addPage();
           drawPageBackground(false);
           yPos = 25;
         }
 
-        const isCorrect = q.correctAnswer === optIndex;
-        const letter = String.fromCharCode(65 + optIndex);
+        const isCorrect = question.correctAnswer === optionIndex;
+        const letter = String.fromCharCode(65 + optionIndex);
 
         if (isCorrect && withAnswers) {
           doc.setFont("times", "bold");
-          doc.setTextColor(22, 163, 74); // Green
+          doc.setTextColor(22, 163, 74);
         } else {
           doc.setFont("times", "normal");
-          doc.setTextColor(71, 85, 105); // Slate
+          doc.setTextColor(71, 85, 105);
         }
 
         doc.setFontSize(10);
-        const baseOptText = opt.startsWith(`${letter})`)
-          ? opt
-          : `${letter}) ${opt}`;
-        const optText =
-          isCorrect && withAnswers ? `${baseOptText}` : baseOptText;
-        const optLines = doc.splitTextToSize(optText, pageWidth - 35);
-        doc.text(optLines, 20, yPos);
-
-        yPos += optLines.length * 5 + 2;
+        const optionText = option.startsWith(`${letter})`)
+          ? option
+          : `${letter}) ${option}`;
+        const optionLines = doc.splitTextToSize(optionText, pageWidth - 35);
+        doc.text(optionLines, 20, yPos);
+        yPos += optionLines.length * 5 + 2;
       });
+
       yPos += 6;
     });
-    // --- YOUR EXACT DRAWING LOGIC ENDS HERE ---
 
-    // 3. Output as a Buffer (ArrayBuffer -> Node Buffer)
     const arrayBuffer = doc.output("arraybuffer");
     const buffer = Buffer.from(arrayBuffer);
-
-    // 4. Send the PDF file to the client
-    const fileNameSuffix = withAnswers ? "Answer_Key" : "Question_Paper";
-
-    // ✅ THE FIX: Sanitize the title for the HTTP Header
-    const safeTitle = fullTest.title
-      .replace(/[^\x00-\x7F]/g, "") // Removes all non-ASCII characters (like smart quotes ’)
-      .replace(/\s+/g, "_"); // Replaces spaces with underscores
-
-    const fileName = `${safeTitle}_${fileNameSuffix}.pdf`;
+    const fileSuffix = withAnswers ? "Answer_Key" : "Question_Paper";
+    const safeTitle = test.title
+      .replace(/[^\x00-\x7F]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+    const filename = `${safeTitle || "JSN_Test"}_${fileSuffix}.pdf`;
 
     return new NextResponse(buffer, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${fileName}"`,
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error) {
