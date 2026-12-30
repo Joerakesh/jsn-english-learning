@@ -84,14 +84,14 @@ export default function AdminCommunicationsHub() {
     };
 
     if (loading) return (
-        <div className="h-full min-h-[70vh] flex flex-col items-center justify-center bg-[#F8FAFC]">
+        <div className="h-full min-h-[70vh] flex flex-col items-center justify-center bg-[#faf9f6]">
             <Loader2 className="w-12 h-12 animate-spin text-blue-600 mb-4" />
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Loading Command Center...</p>
         </div>
     );
 
     return (
-        <div className="p-8 md:p-12 max-w-[1200px] mx-auto min-h-screen">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1200px] mx-auto min-h-screen">
 
             {/* --- PAGE HEADER --- */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
@@ -99,7 +99,7 @@ export default function AdminCommunicationsHub() {
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-3">
                         <LayoutTemplate size={14} /> Homepage Content
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-[#0F172A] tracking-tighter">Communications Hub</h1>
+                    <h1 className="text-4xl md:text-5xl font-black text-[#202822] tracking-tighter">Communications Hub</h1>
                     <p className="text-slate-500 font-medium text-sm mt-2">
                         Manage the Welcome Poster and Scrolling Marquee alerts for your students.
                     </p>
@@ -126,7 +126,7 @@ export default function AdminCommunicationsHub() {
                 </div>
 
                 {/* Quick Publish Bar */}
-                <div className="bg-[#0F172A] rounded-[2.5rem] p-8 md:p-10 mb-8 shadow-2xl relative overflow-hidden border border-slate-800">
+                <div className="bg-[#202822] rounded-[2.5rem] p-4 sm:p-6 xl:p-10 mb-8 shadow-2xl relative overflow-hidden border border-slate-800">
                     <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/20 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
                     <div className="relative z-10">
@@ -181,7 +181,7 @@ export default function AdminCommunicationsHub() {
                                         <tr key={item._id} className="hover:bg-slate-50/50 transition-colors group">
                                             {/* Message */}
                                             <td className="p-6 pl-10 max-w-md">
-                                                <p className="font-bold text-[#0F172A] leading-relaxed line-clamp-2">{item.message}</p>
+                                                <p className="font-bold text-[#202822] leading-relaxed line-clamp-2">{item.message}</p>
                                             </td>
 
                                             {/* Date */}

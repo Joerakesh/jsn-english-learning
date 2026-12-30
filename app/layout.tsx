@@ -1,30 +1,12 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import "./globals.css";
+import "./editorial.css";
+import MotionProvider from "@/components/editorial/MotionProvider";
 
 export const metadata: Metadata = {
-  title: {
-    default: "JSN English Learning | TRB Preparation",
-    template: "%s | JSN English Learning",
-  },
-  description:
-    "JSN English Learning is Tamil Nadu's premier TRB coaching center led by Dr. S. Jerald Sagaya Nathan with 13+ years of experience and 95% success rate.",
+  title: { default: "JSN English Learning | TRB, NET & SET Preparation", template: "%s | JSN English Learning" },
+  description: "Structured English exam preparation for UG TRB, PG TRB and NET/SET aspirants with Dr. S. Jerald Sagaya Nathan, unit-wise tests, and study materials.",
 };
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <body
-        className={`${GeistSans.variable} ${GeistMono.variable} antialiased flex flex-col min-h-screen`}
-      >
-
-        {children}
-      </body>
-    </html>
-  );
+export default function RootLayout({children}: {children: React.ReactNode}) {
+  return <html lang="en"><body className="antialiased min-h-screen"><MotionProvider>{children}</MotionProvider></body></html>;
 }

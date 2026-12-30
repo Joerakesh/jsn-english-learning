@@ -35,7 +35,7 @@ export default function CourseAccessAdminPage() {
   const filtered = users.filter(u => (u.name + " " + u.email).toLowerCase().includes(search.toLowerCase()));
   if (loading) return <div className="min-h-[50vh] flex items-center justify-center"><Loader2 className="animate-spin text-blue-600" /></div>;
 
-  return <main className="p-6 md:p-10 max-w-7xl mx-auto text-slate-900">
+  return <main className="p-4 sm:p-6 xl:p-10 max-w-7xl mx-auto text-slate-900">
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div><p className="text-xs font-black uppercase tracking-widest text-blue-600">Access management</p><h1 className="text-3xl font-black mt-2">Course Enrolments</h1><p className="text-slate-500 mt-2">Assign, approve, reject or revoke course access for students.</p></div>
       <button onClick={load} className="px-4 py-3 rounded-xl border flex items-center gap-2 text-sm font-bold"><RefreshCw size={16}/> Refresh</button>
@@ -45,7 +45,7 @@ export default function CourseAccessAdminPage() {
     <div className="space-y-5">
       {filtered.map(user => <section key={user._id} className="bg-white border rounded-2xl p-5 md:p-6 shadow-sm">
         <div className="mb-5"><h2 className="font-extrabold text-lg">{user.name || "Student"}</h2><p className="text-sm text-slate-500">{user.email}</p></div>
-        <div className="grid md:grid-cols-3 gap-3">
+        <div className="grid xl:grid-cols-3 gap-3">
           {COURSES.map(course => {
             const access = user.courseAccess?.find((x:any)=>x.course===course.code);
             const active = access?.status === "active";

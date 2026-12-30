@@ -134,7 +134,7 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
     };
 
     if (loading) return (
-        <div className="h-full min-h-[50vh] flex items-center justify-center bg-[#F8FAFC]">
+        <div className="h-full min-h-[50vh] flex items-center justify-center bg-[#faf9f6]">
             <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
         </div>
     );
@@ -149,7 +149,7 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
     );
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto">
 
             {/* Header Area with Export Button */}
             <div className="mb-10">
@@ -159,7 +159,7 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
 
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div>
-                        <h1 className="text-4xl font-black text-[#0F172A] tracking-tighter mb-2">{test.title}</h1>
+                        <h1 className="text-4xl font-black text-[#202822] tracking-tighter mb-2">{test.title}</h1>
                         <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">
                             {test.examType} • {test.subject} • {test.totalQuestions} Questions
                         </p>
@@ -176,8 +176,8 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
 
             {/* Search & Leaderboard Table */}
             <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
-                <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 text-[#0F172A] font-black text-lg">
+                <div className="p-4 sm:p-6 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 text-[#202822] font-black text-lg">
                         <Trophy className="text-blue-600" /> Performance Roster
                     </div>
                     <div className="relative w-full md:w-96">
@@ -215,10 +215,10 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
                                         <tr key={result._id} className="hover:bg-blue-50/30 transition-colors group">
                                             <td className="p-6 pl-10 font-black text-slate-400">#{index + 1}</td>
                                             <td className="p-6">
-                                                <p className="font-bold text-[#0F172A]">{result.user?.name || "Deleted User"}</p>
+                                                <p className="font-bold text-[#202822]">{result.user?.name || "Deleted User"}</p>
                                                 <p className="text-xs text-slate-400 font-medium">{result.user?.email}</p>
                                             </td>
-                                            <td className="p-6 font-black text-[#0F172A]">{result.score} <span className="text-slate-400 text-xs">/ {test.totalQuestions}</span></td>
+                                            <td className="p-6 font-black text-[#202822]">{result.score} <span className="text-slate-400 text-xs">/ {test.totalQuestions}</span></td>
                                             <td className="p-6">
                                                 <span className={`text-[10px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest ${percentage >= 50 ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
                                                     {percentage}%

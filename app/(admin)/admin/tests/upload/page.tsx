@@ -115,9 +115,9 @@ export default function AdminTestUploadPage() {
             <div className="w-full bg-white rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
 
                 {/* --- HEADER --- */}
-                <div className="bg-[#0F172A] px-8 py-12 text-white relative">
+                <div className="bg-[#202822] px-8 py-12 text-white relative">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/20 blur-3xl rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-                    <div className="relative z-10 flex items-center justify-between">
+                    <div className="relative z-10 flex flex-wrap items-center justify-between">
                         <div>
                             <h1 className="text-3xl font-black tracking-tight">CBT Registry</h1>
                         </div>
@@ -125,7 +125,7 @@ export default function AdminTestUploadPage() {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-10 space-y-7">
+                <form onSubmit={handleSubmit} className="p-4 sm:p-7 space-y-7">
 
                     {/* Title & Subject */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -139,7 +139,7 @@ export default function AdminTestUploadPage() {
                                     value={form.title}
                                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                                     placeholder="e.g. Unit 1: Mock Test"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
@@ -153,14 +153,14 @@ export default function AdminTestUploadPage() {
                                     value={form.subject}
                                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                                     placeholder="e.g. Unit I"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Exam Type & Settings Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                         <div className="space-y-2 col-span-1 md:col-span-2">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Category</label>
                             <div className="flex gap-2">
@@ -170,7 +170,7 @@ export default function AdminTestUploadPage() {
                                         type="button"
                                         onClick={() => setForm({ ...form, examType: type })}
                                         className={`flex-1 py-3.5 rounded-xl font-black text-[10px] tracking-widest transition-all border ${form.examType === type
-                                            ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-lg'
+                                            ? 'bg-[#202822] border-[#202822] text-white shadow-lg'
                                             : 'bg-white border-slate-100 text-slate-400 hover:border-slate-300'
                                             }`}
                                     >
@@ -189,16 +189,16 @@ export default function AdminTestUploadPage() {
                                     value={form.durationInMinutes}
                                     onChange={(e) => setForm({ ...form, durationInMinutes: e.target.value })}
                                     placeholder="e.g. 60"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Premium Toggle */}
-                    <div className="flex items-center justify-between p-5 bg-blue-50/50 border border-blue-100 rounded-2xl">
+                    <div className="flex flex-wrap items-center justify-between p-5 bg-blue-50/50 border border-blue-100 rounded-2xl">
                         <div>
-                            <p className="text-[11px] font-black text-[#0F172A] uppercase tracking-widest flex items-center gap-2">
+                            <p className="text-[11px] font-black text-[#202822] uppercase tracking-widest flex items-center gap-2">
                                 <Zap className="w-4 h-4 text-blue-600" /> Premium Test Gate
                             </p>
                             <p className="text-[10px] text-slate-500 font-bold mt-1">Require users to have "isPaidUser" status to access.</p>
@@ -229,7 +229,7 @@ export default function AdminTestUploadPage() {
 
                         <div
                             onClick={() => fileInputRef.current?.click()}
-                            className={`group border-2 border-dashed rounded-[2.5rem] p-10 transition-all cursor-pointer flex flex-col items-center justify-center
+                            className={`group border-2 border-dashed rounded-[2.5rem] p-4 sm:p-8 transition-all cursor-pointer flex flex-col items-center justify-center
                                 ${file ? 'border-blue-200 bg-blue-50/20' : 'border-slate-200 hover:border-blue-500 hover:bg-blue-50/30'}`}
                         >
                             <input
@@ -246,7 +246,7 @@ export default function AdminTestUploadPage() {
                                         <FileSpreadsheet className="text-white w-7 h-7" />
                                     </div>
                                     <div className="text-left">
-                                        <p className="text-sm font-black text-[#0F172A] truncate max-w-[240px]">{file.name}</p>
+                                        <p className="text-sm font-black text-[#202822] truncate max-w-full">{file.name}</p>
                                         <p className="text-[10px] font-black text-blue-600 mt-1">{(file.size / 1024).toFixed(2)} KB</p>
                                     </div>
                                     <button type="button" onClick={(e) => { e.stopPropagation(); setFile(null); }}
@@ -259,7 +259,7 @@ export default function AdminTestUploadPage() {
                                     <div className="bg-slate-50 p-4 rounded-2xl mb-4 group-hover:scale-110 group-hover:bg-white transition-all duration-500 shadow-sm border border-slate-100">
                                         <FileSpreadsheet className="w-7 h-7 text-blue-500" />
                                     </div>
-                                    <p className="text-sm font-black text-[#0F172A]">Drop EXCEL / CSV Template here</p>
+                                    <p className="text-sm font-black text-[#202822]">Drop EXCEL / CSV Template here</p>
                                     <p className="text-[9px] font-bold text-slate-400 mt-1 uppercase tracking-widest text-center">
                                         Columns required: Question, Option A-D, Correct Answer
                                     </p>

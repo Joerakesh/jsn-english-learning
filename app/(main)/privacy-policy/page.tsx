@@ -3,17 +3,17 @@ import { ShieldCheck, ArrowLeft, Mail, Lock, Database, Eye, ChevronRight } from 
 
 export default function PrivacyPolicy() {
     return (
-        <main className="min-h-screen bg-white text-slate-900">
+        <main className="min-h-screen text-[#202822] page-policy">
 
 
-            <div className="max-w-7xl mx-auto pt-30 px-6 py-20 lg:py-32 grid lg:grid-cols-12 gap-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-12 gap-8 lg:gap-16">
 
                 {/* Left Side: Floating Header */}
-                <aside className="lg:col-span-4 lg:sticky lg:top-40 h-fit">
+                <aside className="lg:col-span-4 lg:sticky lg:top-28 h-fit">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest mb-6">
                         <ShieldCheck className="w-3.5 h-3.5" /> Privacy & Security
                     </div>
-                    <h1 className="text-5xl lg:text-6xl font-black tracking-tighter leading-[0.9] text-slate-950">
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-medium tracking-tight leading-tight text-slate-950">
                         Privacy <br /> Policy
                     </h1>
                     <p className="mt-8 text-slate-500 font-medium leading-relaxed max-w-sm">
@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
                             JSN English Learning (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy. This document explains the specific data points we handle and your rights as a student on our platform.
                         </p>
 
-                        <div className="space-y-24">
+                        <div className="space-y-12">
 
                             {/* Section 1 */}
                             <section id="collect" className="scroll-mt-32">

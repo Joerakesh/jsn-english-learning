@@ -90,18 +90,18 @@ export default function AdminOrdersPage() {
     };
 
     if (loading) return (
-        <div className="h-full min-h-[50vh] flex items-center justify-center bg-[#F8FAFC]">
+        <div className="h-full min-h-[50vh] flex items-center justify-center bg-[#faf9f6]">
             <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
         </div>
     );
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto">
 
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-3xl font-black text-[#0F172A] tracking-tighter">Physical Orders</h1>
+                    <h1 className="text-3xl font-black text-[#202822] tracking-tighter">Physical Orders</h1>
                     <p className="text-slate-500 font-bold text-sm mt-1">Manage and track courier shipments to students</p>
                 </div>
 
@@ -109,12 +109,12 @@ export default function AdminOrdersPage() {
                 <div className="flex items-center gap-4 bg-white px-6 py-3 rounded-2xl border border-slate-100 shadow-sm">
                     <div className="flex items-center gap-2">
                         <Clock size={16} className="text-amber-500" />
-                        <span className="text-xs font-black text-[#0F172A]">{orders.filter(o => o.status === 'PENDING').length} Pending</span>
+                        <span className="text-xs font-black text-[#202822]">{orders.filter(o => o.status === 'PENDING').length} Pending</span>
                     </div>
                     <div className="w-px h-6 bg-slate-200" />
                     <div className="flex items-center gap-2">
                         <Truck size={16} className="text-purple-500" />
-                        <span className="text-xs font-black text-[#0F172A]">{orders.filter(o => o.status === 'SHIPPED').length} In Transit</span>
+                        <span className="text-xs font-black text-[#202822]">{orders.filter(o => o.status === 'SHIPPED').length} In Transit</span>
                     </div>
                 </div>
             </div>
@@ -123,7 +123,7 @@ export default function AdminOrdersPage() {
             <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
 
                 {/* Search & Filter Bar */}
-                <div className="p-6 md:p-8 border-b border-slate-50 flex flex-col md:flex-row items-center gap-4 justify-between">
+                <div className="p-4 sm:p-6 border-b border-slate-50 flex flex-col md:flex-row items-center gap-4 justify-between">
                     <div className="relative w-full md:w-96">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                         <input
@@ -140,7 +140,7 @@ export default function AdminOrdersPage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="bg-slate-50 border-none rounded-xl py-3 px-4 text-sm font-bold text-[#0F172A] outline-none focus:ring-4 focus:ring-blue-500/10 transition-all cursor-pointer"
+                            className="bg-slate-50 border-none rounded-xl py-3 px-4 text-sm font-bold text-[#202822] outline-none focus:ring-4 focus:ring-blue-500/10 transition-all cursor-pointer"
                         >
                             <option value="ALL">All Statuses</option>
                             <option value="PENDING">Pending (Requires Action)</option>
@@ -178,7 +178,7 @@ export default function AdminOrdersPage() {
                                         {/* Customer Info */}
                                         <td className="p-6 pl-10">
                                             <div className="flex flex-col">
-                                                <span className="font-bold text-[#0F172A]">{order.customerName}</span>
+                                                <span className="font-bold text-[#202822]">{order.customerName}</span>
                                                 <span className="text-xs text-slate-500 font-medium">{order.phoneNumber}</span>
                                             </div>
                                         </td>
@@ -190,7 +190,7 @@ export default function AdminOrdersPage() {
                                                     <Package className="w-4 h-4 text-blue-600" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-[#0F172A] line-clamp-1">{order.material?.title || "Removed Material"}</p>
+                                                    <p className="text-sm font-bold text-[#202822] line-clamp-1">{order.material?.title || "Removed Material"}</p>
                                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{order.material?.subject}</p>
                                                 </div>
                                             </div>
@@ -198,7 +198,7 @@ export default function AdminOrdersPage() {
 
                                         {/* Amount & Date */}
                                         <td className="p-6">
-                                            <span className="font-black text-[#0F172A]">₹{order.amount}</span>
+                                            <span className="font-black text-[#202822]">₹{order.amount}</span>
                                             <p className="text-xs font-bold text-slate-400 mt-1">
                                                 {new Date(order.createdAt).toLocaleDateString()}
                                             </p>

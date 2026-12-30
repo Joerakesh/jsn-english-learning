@@ -1,74 +1,39 @@
 "use client";
-
-import React, { useState, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import axios from "axios";
-import NavbarDesktop from "./NavbarDesktop";
-import NavbarMobile from "./NavbarMobile";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import Brand from "@/components/editorial/Brand";
 
 export type NavLink = { label: string; href: string };
-
-const NAV_LINKS: NavLink[] = [
-    { label: "Home", href: "/" },
-    { label: "Courses", href: "/courses" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "Gallery", href: "/gallery" },
-    { label: "YouTube", href: "/youtube" },
-    { label: "Contact", href: "/contact" },
+const links: NavLink[] = [
+  {label:"Courses",href:"/courses"},{label:"About",href:"/about"},{label:"Pricing",href:"/pricing"},{label:"Resources",href:"/youtube"},{label:"Contact",href:"/contact"},
 ];
-
-const Navbar = () => {
-    const [user, setUser] = useState<{ name: string; role: string; email: string } | null>(null);
-    const pathname = usePathname();
-    const router = useRouter();
-
-    // Sync user state with database on route change
-    useEffect(() => {
-        const checkAuth = async () => {
-            try {
-                const { data } = await axios.get("/api/v2/auth/me");
-                if (data.success && data.user) {
-                    setUser(data.user);
-                } else {
-                    setUser(null);
-                }
-            } catch {
-                setUser(null);
-            }
-        };
-        checkAuth();
-    }, [pathname]);
-
-    const handleLogout = async () => {
-        try {
-            await axios.post("/api/v2/auth/logout");
-            setUser(null);
-            router.push("/login");
-            router.refresh();
-        } catch (error) {
-            console.error("Logout failed", error);
-        }
-    };
-
-    return (
-        <div className="pointer-events-auto">
-            <div className="hidden lg:flex fixed inset-x-0 top-3 justify-center z-[100]">
-                <NavbarDesktop
-                    links={NAV_LINKS}
-                    user={user}
-                    handleLogout={handleLogout}
-                />
-            </div>
-
-            <div className="lg:hidden fixed inset-x-0 top-3 justify-center z-[100]">
-                <NavbarMobile
-                    links={NAV_LINKS}
-                    user={user}
-                    handleLogout={handleLogout}
-                />
-            </div>
-        </div>
-    );
-};
-
-export default Navbar;
+export default function Navbar() {
+  const pathname = usePathname();
+  const [open,setOpen] = useState(false);
+  const [user,setUser] = useState<{role:string}|null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setOpen(false);
+    fetch("/api/v2/auth/me", { cache: "no-store" }).then(async r => {
+      if (!cancelled) setUser(r.ok ? (await r.json()).user : null);
+    }).catch(() => { if (!cancelled) setUser(null); });
+    return () => { cancelled = true; };
+  }, [pathname]);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
+    window.addEventListener("keydown",onKey); return () => window.removeEventListener("keydown",onKey);
+  }, []);
+  const destination = user?.role === "admin" ? "/admin/dashboard" : user ? "/portal" : "/login";
+  const cta = user?.role === "admin" ? "Admin portal" : user ? "Student portal" : "Student login";
+  const nav = links.map(link=><Link key={link.href} href={link.href} aria-current={pathname===link.href?"page":undefined} onClick={()=>setOpen(false)}>{link.label}</Link>);
+  return <header className="site-header">
+    <div className="site-container header-inner">
+      <Brand/>
+      <nav className="desktop-nav" aria-label="Main navigation">{nav}</nav>
+      <div className="header-actions"><Link href={destination} className="site-button primary">{cta}<ArrowUpRight size={16}/></Link><button className="mobile-menu-toggle" aria-expanded={open} aria-controls="mobile-main-nav" aria-label={open?"Close menu":"Open menu"} onClick={()=>setOpen(!open)}>{open?<X size={21}/>:<Menu size={22}/>}</button></div>
+    </div>
+    {open&&<nav id="mobile-main-nav" className="site-container mobile-nav" aria-label="Mobile navigation">{nav}<Link href={destination} className="site-button primary" onClick={()=>setOpen(false)}>{cta}<ArrowUpRight size={17}/></Link></nav>}
+  </header>;
+}

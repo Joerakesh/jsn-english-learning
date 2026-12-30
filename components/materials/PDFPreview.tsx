@@ -5,11 +5,11 @@ export default function PDFPreview({ url }: { url: string }) {
     const [iframeLoading, setIframeLoading] = useState(true);
 
     return (
-        <div className="h-full p-4 md:p-8 flex flex-col">
+        <div className="h-full p-4 md:p-4 sm:p-6 flex flex-col">
             <div className="bg-white rounded-[2.5rem] shadow-2xl flex-1 overflow-hidden border border-slate-200 relative min-h-[500px]">
 
                 {/* Mobile Floating Access */}
-                <div className="lg:hidden absolute bottom-6 left-6 right-6 z-20 bg-[#0F172A]/90 backdrop-blur p-4 rounded-2xl border border-white/10 flex items-center justify-between">
+                <div className="lg:hidden absolute bottom-6 left-6 right-6 z-20 bg-[#202822]/90 backdrop-blur p-4 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between">
                     <span className="text-[10px] font-black text-white uppercase tracking-widest">Digital Sample</span>
                     <a href={`https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`} target="_blank" className="text-[10px] font-black text-orange-500 uppercase flex items-center gap-2">
                         Fullscreen <ExternalLink className="w-3 h-3" />

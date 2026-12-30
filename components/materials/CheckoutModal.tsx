@@ -69,26 +69,26 @@ export default function CheckoutModal({ isOpen, onClose, material }: any) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 onClick={onClose}
-                className="absolute inset-0 bg-[#0F172A]/80 backdrop-blur-sm"
+                className="absolute inset-0 bg-[#202822]/80 backdrop-blur-sm"
             />
 
             <motion.div
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="relative w-full max-w-md bg-white rounded-[3rem] shadow-2xl overflow-hidden z-[310]"
+                className="relative w-full max-w-md bg-white rounded-[3rem] shadow-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto z-[310]"
             >
                 {/* Header */}
-                <div className="bg-[#0F172A] p-8 text-white flex justify-between items-center">
+                <div className="bg-[#202822] p-4 sm:p-6 text-white flex justify-between items-center">
                     <div>
                         <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest">Step {step} of 3</p>
                         <h3 className="text-xl font-black">
                             {step === 1 ? "Shipping Details" : step === 2 ? "Scan & Pay" : "Final Verification"}
                         </h3>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors"><X size={20} /></button>
+                    <button onClick={onClose} aria-label="Close checkout" className="p-2 hover:bg-white/10 rounded-full transition-colors"><X size={20} /></button>
                 </div>
 
-                <div className="p-8">
+                <div className="p-4 sm:p-6">
                     <AnimatePresence mode="wait">
                         {step === 1 && (
                             <motion.div key="step1" initial={{ x: 20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -20, opacity: 0 }} className="space-y-5">
@@ -104,13 +104,13 @@ export default function CheckoutModal({ isOpen, onClose, material }: any) {
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Delivery Address</label>
                                     <textarea
                                         rows={3}
-                                        className="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none font-bold text-sm text-[#0F172A] resize-none"
+                                        className="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none font-bold text-sm text-[#202822] resize-none"
                                         value={address.fullAddress}
                                         onChange={(e) => setAddress({ ...address, fullAddress: e.target.value })}
                                         placeholder="Full address with Pincode"
                                     />
                                 </div>
-                                <button onClick={() => setStep(2)} disabled={!address.name || !address.fullAddress} className="w-full bg-[#0F172A] text-white py-5 rounded-2xl font-black uppercase text-xs tracking-widest flex items-center justify-center gap-2">Continue to Payment <ArrowRight size={14} /></button>
+                                <button onClick={() => setStep(2)} disabled={!address.name || !address.fullAddress} className="w-full bg-[#202822] text-white py-5 rounded-2xl font-black uppercase text-xs tracking-widest flex items-center justify-center gap-2">Continue to Payment <ArrowRight size={14} /></button>
                             </motion.div>
                         )}
 
@@ -135,7 +135,7 @@ export default function CheckoutModal({ isOpen, onClose, material }: any) {
 
                                     {/* ✅ ADDED INSTRUCTION TEXT */}
                                     <div className="space-y-1">
-                                        <p className="text-[11px] font-black text-[#0F172A] uppercase tracking-wider">
+                                        <p className="text-[11px] font-black text-[#202822] uppercase tracking-wider">
                                             Scan in GPay, PhonePe, or any UPI App
                                         </p>
                                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
@@ -165,10 +165,10 @@ export default function CheckoutModal({ isOpen, onClose, material }: any) {
                                     <MessageCircle className="w-10 h-10 text-orange-500" />
                                 </div>
                                 <div>
-                                    <h4 className="text-lg font-black text-[#0F172A]">Did you send the message?</h4>
+                                    <h4 className="text-lg font-black text-[#202822]">Did you send the message?</h4>
                                     <p className="text-sm text-slate-500 mt-2 font-medium">Ensure you clicked "Send" in WhatsApp so we can verify your payment.</p>
                                 </div>
-                                <button onClick={handleFinalConfirm} className="w-full bg-[#0F172A] text-white py-5 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl">
+                                <button onClick={handleFinalConfirm} className="w-full bg-[#202822] text-white py-5 rounded-2xl font-black uppercase text-xs tracking-widest shadow-xl">
                                     Yes, I have sent it
                                 </button>
                             </motion.div>
@@ -187,7 +187,7 @@ function InputField({ label, icon, value, onChange, placeholder }: InputFieldPro
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">{icon}</div>
                 <input
                     type="text"
-                    className="w-full p-4 pl-12 bg-slate-50 rounded-2xl border-none outline-none font-bold text-sm text-[#0F172A]"
+                    className="w-full p-4 pl-12 bg-slate-50 rounded-2xl border-none outline-none font-bold text-sm text-[#202822]"
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={placeholder}

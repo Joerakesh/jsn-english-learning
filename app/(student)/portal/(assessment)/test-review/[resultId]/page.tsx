@@ -35,7 +35,7 @@ export default function DetailedReviewPage({ params }: { params: Promise<{ resul
     }, [resultId]);
 
     if (loading) return (
-        <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#F8FAFC]">
+        <div className="h-screen w-full flex flex-col items-center justify-center bg-[#faf9f6]">
             <Loader2 className="w-12 h-12 animate-spin text-blue-600 mb-4" />
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Loading Review Mode...</p>
         </div>
@@ -43,15 +43,15 @@ export default function DetailedReviewPage({ params }: { params: Promise<{ resul
 
     // ✅ Error Screen for unauthorized access
     if (paymentError) return (
-        <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 px-6 text-center">
+        <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50 px-6 text-center">
             <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mb-6">
                 <Lock className="w-10 h-10 text-orange-500" />
             </div>
-            <h1 className="text-3xl font-black text-[#0F172A] tracking-tight mb-4">Test Access Required</h1>
+            <h1 className="text-3xl font-black text-[#202822] tracking-tight mb-4">Test Access Required</h1>
             <p className="text-slate-500 font-medium max-w-md mx-auto mb-8">
                 Your account does not have permission to review answers. Please upgrade your account.
             </p>
-            <Link href="/portal/courses" className="bg-[#0F172A] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-black transition-all shadow-xl shadow-slate-900/10">
+            <Link href="/portal/courses" className="bg-[#202822] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-black transition-all shadow-xl shadow-slate-900/10">
                 Return to Dashboard
             </Link>
         </div>
@@ -64,10 +64,10 @@ export default function DetailedReviewPage({ params }: { params: Promise<{ resul
     const userAnswers = resultData.answers;
 
     return (
-        <main className="h-[100dvh] w-screen flex flex-col bg-[#F8FAFC] overflow-hidden">
-            <header className="flex items-center justify-between px-4 md:px-8 py-4 bg-white border-b border-slate-200 z-50 shrink-0 shadow-sm">
+        <main className="h-[100dvh] w-full flex flex-col bg-[#faf9f6] overflow-hidden">
+            <header className="flex flex-wrap items-center justify-between px-4 md:px-8 py-4 gap-2 bg-white border-b border-slate-200 z-50 shrink-0 shadow-sm">
                 <div>
-                    <h1 className="text-lg md:text-xl font-black text-[#0F172A] leading-none mb-1">Review Mode</h1>
+                    <h1 className="text-lg md:text-xl font-black text-[#202822] leading-none mb-1">Review Mode</h1>
                     <span className="text-[9px] md:text-[10px] font-bold tracking-[0.2em] uppercase text-slate-400 line-clamp-1">
                         {test.title}
                     </span>
@@ -75,11 +75,11 @@ export default function DetailedReviewPage({ params }: { params: Promise<{ resul
 
                 {user?.role === "admin" ? (
                     <Link href={`/admin/tests/${test._id}/results`} className="flex items-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl text-[10px] md:text-xs font-black uppercase tracking-widest transition-all">
-                        <ArrowLeft size={16} /> <span className="hidden sm:inline">Leaderboard</span>
+                        <ArrowLeft size={16} /> <span className="inline">Leaderboard</span>
                     </Link>
                 ) : (
                     <Link href={`/portal/test-result/${resultId}`} className="flex items-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl text-[10px] md:text-xs font-black uppercase tracking-widest transition-all">
-                        <ArrowLeft size={14} /> <span className="hidden sm:inline">Back to Summary</span>
+                        <ArrowLeft size={14} /> <span className="inline">Summary</span>
                     </Link>
                 )}
             </header>
@@ -92,11 +92,11 @@ export default function DetailedReviewPage({ params }: { params: Promise<{ resul
                         const isCorrect = userAnswerRecord ? userAnswerRecord.isCorrect : false;
 
                         return (
-                            <div key={q._id} className={`bg-white border-2 rounded-[2rem] p-6 md:p-8 shadow-sm transition-all
+                            <div key={q._id} className={`bg-white border-2 rounded-[2rem] p-4 sm:p-6 shadow-sm transition-all
                                 ${isCorrect ? 'border-emerald-100' : isSkipped ? 'border-slate-200' : 'border-red-100'}`}>
 
                                 <div className="flex items-center gap-3 mb-6">
-                                    <span className="w-8 h-8 bg-[#0F172A] text-white rounded-lg flex items-center justify-center font-black text-xs shadow-sm">
+                                    <span className="w-8 h-8 bg-[#202822] text-white rounded-lg flex items-center justify-center font-black text-xs shadow-sm">
                                         {idx + 1}
                                     </span>
                                     {isCorrect ? (
@@ -114,7 +114,7 @@ export default function DetailedReviewPage({ params }: { params: Promise<{ resul
                                     )}
                                 </div>
 
-                                <h2 className="text-lg md:text-xl font-bold text-[#0F172A] mb-8 leading-relaxed">
+                                <h2 className="text-lg md:text-xl font-bold text-[#202822] mb-8 leading-relaxed">
                                     {q.questionText}
                                 </h2>
 

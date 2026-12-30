@@ -38,18 +38,18 @@ export default function AdminCreateUserPage() {
     };
 
     return (
-        <div className="p-8 md:p-12 max-w-2xl mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-2xl mx-auto">
             <div className="w-full bg-white rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
 
                 {/* --- HEADER --- */}
-                <div className="bg-[#0F172A] px-10 py-12 text-white relative">
+                <div className="bg-[#202822] px-10 py-12 text-white relative">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/20 blur-3xl rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
                     <Link href="/admin/users" className="relative z-10 inline-flex items-center gap-2 text-slate-400 hover:text-white text-xs font-black uppercase tracking-widest mb-6 transition-colors">
                         <ArrowLeft size={14} /> Back to Roster
                     </Link>
 
-                    <div className="relative z-10 flex items-center justify-between">
+                    <div className="relative z-10 flex flex-wrap items-center justify-between">
                         <div>
                             <h1 className="text-3xl font-black tracking-tight">New Student</h1>
                             <p className="text-slate-400 mt-2 font-medium">Manually provision an account.</p>
@@ -58,7 +58,7 @@ export default function AdminCreateUserPage() {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-10 space-y-7">
+                <form onSubmit={handleSubmit} className="p-4 sm:p-7 space-y-7">
                     {error && (
                         <div className="bg-red-50 text-red-700 p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-red-100 text-center animate-in slide-in-from-bottom-2">
                             {error}
@@ -75,7 +75,7 @@ export default function AdminCreateUserPage() {
                                 value={form.name}
                                 placeholder="Name"
                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#0F172A] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#202822] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                             />
                         </div>
                     </div>
@@ -90,7 +90,7 @@ export default function AdminCreateUserPage() {
                                 type="email"
                                 value={form.email}
                                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#0F172A] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#202822] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                             />
                         </div>
                     </div>
@@ -105,7 +105,7 @@ export default function AdminCreateUserPage() {
                                 type="text"
                                 value={form.password}
                                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#0F172A] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-4 py-4 font-bold text-[#202822] outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
                             />
                         </div>
                     </div>
@@ -114,7 +114,7 @@ export default function AdminCreateUserPage() {
                         {/* ✅ CBT Test Access Toggle */}
                         <div className="flex flex-col justify-between p-5 bg-blue-50/50 border border-blue-100 rounded-2xl gap-4">
                             <div>
-                                <p className="text-[11px] font-black text-[#0F172A] uppercase tracking-widest flex items-center gap-2">
+                                <p className="text-[11px] font-black text-[#202822] uppercase tracking-widest flex items-center gap-2">
                                     <MonitorPlay className="w-4 h-4 text-blue-600" /> Test Access
                                 </p>
                                 <p className="text-[10px] text-slate-500 font-bold mt-1 leading-tight">Legacy app test access. Assign web course access separately.</p>
@@ -133,7 +133,7 @@ export default function AdminCreateUserPage() {
                         {/* ✅ Materials Access Toggle */}
                         <div className="flex flex-col justify-between p-5 bg-emerald-50/50 border border-emerald-100 rounded-2xl gap-4">
                             <div>
-                                <p className="text-[11px] font-black text-[#0F172A] uppercase tracking-widest flex items-center gap-2">
+                                <p className="text-[11px] font-black text-[#202822] uppercase tracking-widest flex items-center gap-2">
                                     <BookOpen className="w-4 h-4 text-emerald-600" /> Materials Access
                                 </p>
                                 <p className="text-[10px] text-slate-500 font-bold mt-1 leading-tight">Grant access to study PDFs.</p>

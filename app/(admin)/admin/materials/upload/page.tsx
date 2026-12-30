@@ -73,18 +73,18 @@ export default function AdminMaterialUploadPage() {
     };
 
     return (
-        <div className="p-8 md:p-12 max-w-3xl mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-3xl mx-auto">
             <div className="w-full bg-white rounded-[3rem] shadow-[0_30px_60px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
 
                 {/* --- HEADER --- */}
-                <div className="bg-[#0F172A] px-10 py-12 text-white relative">
+                <div className="bg-[#202822] px-10 py-12 text-white relative">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/20 blur-3xl rounded-full -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
                     <Link href="/admin/materials" className="relative z-10 inline-flex items-center gap-2 text-slate-400 hover:text-white text-xs font-black uppercase tracking-widest mb-6 transition-colors">
                         <ArrowLeft size={14} /> Back to Library
                     </Link>
 
-                    <div className="relative z-10 flex items-center justify-between">
+                    <div className="relative z-10 flex flex-wrap items-center justify-between">
                         <div>
                             <h1 className="text-3xl font-black tracking-tight">Library Registry</h1>
                             <p className="text-slate-400 mt-2 font-medium">Provision new TRB/NET/SET academic materials.</p>
@@ -93,7 +93,7 @@ export default function AdminMaterialUploadPage() {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-10 space-y-7">
+                <form onSubmit={handleSubmit} className="p-4 sm:p-7 space-y-7">
 
                     {/* Title & Subject */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -107,7 +107,7 @@ export default function AdminMaterialUploadPage() {
                                     value={form.title}
                                     onChange={(e) => setForm({ ...form, title: e.target.value })}
                                     placeholder="e.g. Unit 1: Chaucer"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
@@ -121,7 +121,7 @@ export default function AdminMaterialUploadPage() {
                                     value={form.subject}
                                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                                     placeholder="e.g. British Literature"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
@@ -138,7 +138,7 @@ export default function AdminMaterialUploadPage() {
                                         type="button"
                                         onClick={() => setForm({ ...form, examType: type })}
                                         className={`flex-1 py-3.5 rounded-xl font-black text-[10px] tracking-widest transition-all border ${form.examType === type
-                                            ? 'bg-[#0F172A] border-[#0F172A] text-white shadow-lg'
+                                            ? 'bg-[#202822] border-[#202822] text-white shadow-lg'
                                             : 'bg-white border-slate-100 text-slate-400 hover:border-slate-300'
                                             }`}
                                     >
@@ -157,7 +157,7 @@ export default function AdminMaterialUploadPage() {
                                     value={form.price}
                                     onChange={(e) => setForm({ ...form, price: e.target.value })}
                                     placeholder="e.g. 499"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
@@ -171,7 +171,7 @@ export default function AdminMaterialUploadPage() {
                                     value={form.totalPages}
                                     onChange={(e) => setForm({ ...form, totalPages: e.target.value })}
                                     placeholder="e.g. 120"
-                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822]"
                                 />
                             </div>
                         </div>
@@ -187,7 +187,7 @@ export default function AdminMaterialUploadPage() {
                                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                                 placeholder="Details about this courier-delivered package..."
                                 rows={3}
-                                className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#0F172A] resize-none"
+                                className="w-full border border-slate-100 bg-slate-50/50 rounded-2xl pl-11 pr-4 py-4 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all font-bold text-[#202822] resize-none"
                             />
                         </div>
                     </div>
@@ -197,7 +197,7 @@ export default function AdminMaterialUploadPage() {
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Sample PDF (Digital Preview)</label>
                         <div
                             onClick={() => fileInputRef.current?.click()}
-                            className={`group border-2 border-dashed rounded-[2.5rem] p-10 transition-all cursor-pointer flex flex-col items-center justify-center
+                            className={`group border-2 border-dashed rounded-[2.5rem] p-4 sm:p-8 transition-all cursor-pointer flex flex-col items-center justify-center
                                 ${file ? 'border-blue-200 bg-blue-50/20' : 'border-slate-100 hover:border-blue-500 hover:bg-blue-50/10'}`}
                         >
                             <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf"
@@ -209,7 +209,7 @@ export default function AdminMaterialUploadPage() {
                                         <FileText className="text-white w-7 h-7" />
                                     </div>
                                     <div className="text-left">
-                                        <p className="text-sm font-black text-[#0F172A] truncate max-w-[240px]">{file.name}</p>
+                                        <p className="text-sm font-black text-[#202822] truncate max-w-full">{file.name}</p>
                                         <p className="text-[10px] font-black text-blue-600 mt-1">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                                     </div>
                                     <button type="button" onClick={(e) => { e.stopPropagation(); setFile(null); }}
@@ -222,7 +222,7 @@ export default function AdminMaterialUploadPage() {
                                     <div className="bg-slate-50 border border-slate-100 p-4 rounded-2xl mb-4 group-hover:scale-110 group-hover:bg-white transition-all duration-500 shadow-sm">
                                         <Upload className="w-7 h-7 text-blue-500" />
                                     </div>
-                                    <p className="text-sm font-black text-[#0F172A]">Drop study sample here</p>
+                                    <p className="text-sm font-black text-[#202822]">Drop study sample here</p>
                                     <p className="text-[9px] font-bold text-slate-400 mt-1 uppercase tracking-widest">PDF format only</p>
                                 </>
                             )}
