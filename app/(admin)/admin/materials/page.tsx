@@ -31,7 +31,7 @@ export default function AdminMaterialsPage() {
 
     const fetchMaterials = async () => {
         try {
-            const res = await axios.get("/api/materials");
+            const res = await axios.get("/api/v2/materials");
             setMaterials(res.data || []);
         } catch (err) {
             setError("Failed to fetch library data.");
@@ -47,7 +47,7 @@ export default function AdminMaterialsPage() {
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure? This will remove the file from S3 and the database.")) return;
         try {
-            await axios.delete(`/api/materials/${id}`);
+            await axios.delete(`/api/v2/materials/${id}`);
             setMaterials((prev) => prev.filter((m) => m._id !== id));
         } catch (err) {
             alert("Deletion failed.");

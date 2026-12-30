@@ -10,7 +10,7 @@ export default function DownloadButton({ pdfKey, title }: { pdfKey: string, titl
     const handleDownload = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(`/api/materials/download?key=${encodeURIComponent(pdfKey)}`);
+            const res = await axios.get(`/api/v2/materials/download?key=${encodeURIComponent(pdfKey)}`);
             if (res.data.url) {
                 window.open(res.data.url, "_blank", "noopener,noreferrer");
             }

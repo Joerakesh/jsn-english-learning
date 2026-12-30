@@ -16,7 +16,7 @@ export default function AdminUsersPage() {
 
     const fetchUsers = async () => {
         try {
-            const res = await axios.get("/api/admin/users");
+            const res = await axios.get("/api/v2/admin/users");
             setUsers(res.data);
         } catch (error) {
             console.error("Failed to fetch users");
@@ -39,7 +39,7 @@ export default function AdminUsersPage() {
             setUsers(users.map(u => u._id === userId ? { ...u, access: updatedAccess } : u));
 
             // Send the entire updated access object to the backend
-            await axios.patch(`/api/admin/users/${userId}`, { access: updatedAccess });
+            await axios.patch(`/api/v2/admin/users/${userId}`, { access: updatedAccess });
         } catch (error) {
             alert(`Failed to update ${field} access.`);
             fetchUsers(); // Revert on failure
@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
         try {
             // Optimistic UI removal
             setUsers(users.filter(u => u._id !== userId));
-            await axios.delete(`/api/admin/users/${userId}`);
+            await axios.delete(`/api/v2/admin/users/${userId}`);
         } catch (error) {
             alert("Failed to delete user.");
             fetchUsers(); // Revert on failure
@@ -79,7 +79,7 @@ export default function AdminUsersPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
                     <h1 className="text-3xl font-black text-[#0F172A] tracking-tighter">Student Roster</h1>
-                    <p className="text-slate-500 font-bold text-sm mt-1">Manage platform access and user accounts</p>
+                    <p className="text-slate-500 font-bold text-sm mt-1">Manage legacy app permissions and user accounts. Website course grants are managed under Course Access.</p>
                 </div>
                 <Link href="/admin/users/create" className="bg-blue-600 text-white px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2">
                     <UserPlus size={14} /> Register New Student
@@ -107,7 +107,7 @@ export default function AdminUsersPage() {
                             <tr className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                 <th className="p-6 pl-10">Student Name</th>
                                 <th className="p-6">Email Address</th>
-                                <th className="p-6">Permissions (Tests & Materials)</th>
+                                <th className="p-6">Legacy app tests & materials</th>
                                 <th className="p-6 text-right pr-10">Actions</th>
                             </tr>
                         </thead>
@@ -137,7 +137,7 @@ export default function AdminUsersPage() {
                                                     title="Toggle Test Access"
                                                 >
                                                     <MonitorPlay size={14} />
-                                                    Tests: {hasTestAccess ? <Unlock size={12} /> : <Lock size={12} />}
+                                                    App tests: {hasTestAccess ? <Unlock size={12} /> : <Lock size={12} />}
                                                 </button>
 
                                                 {/* Materials Toggle */}

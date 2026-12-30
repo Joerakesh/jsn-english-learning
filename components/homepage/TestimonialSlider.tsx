@@ -14,7 +14,7 @@ export default function TextTestimonials() {
     useEffect(() => {
         const fetchTestimonials = async () => {
             try {
-                const res = await axios.get("/api/testimonials");
+                const res = await axios.get("/api/v2/testimonials");
                 setTestimonials(res.data);
             } catch (err) {
                 console.error("Testimonial Fetch Error:", err);

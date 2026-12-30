@@ -57,7 +57,7 @@ export default function AdminMaterialUploadPage() {
             formData.append("totalPages", form.totalPages);
             formData.append("file", file);
 
-            await axios.post("/api/materials", formData);
+            await axios.post("/api/v2/materials", formData);
 
             setSuccess("Material published successfully to the student portal!");
 

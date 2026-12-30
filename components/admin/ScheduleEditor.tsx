@@ -19,7 +19,7 @@ export default function ScheduleEditor() {
     useEffect(() => {
         const fetchSchedule = async () => {
             try {
-                const res = await axios.get("/api/schedule");
+                const res = await axios.get("/api/v2/schedule");
                 if (res.data) setFormData(res.data);
             } catch (err) {
                 console.error("Failed to fetch schedule");
@@ -34,7 +34,7 @@ export default function ScheduleEditor() {
         e.preventDefault();
         setSaving(true);
         try {
-            await axios.post("/api/schedule", formData);
+            await axios.post("/api/v2/schedule", formData);
             alert("Schedule updated! Changes are live on the homepage.");
         } catch (error) {
             alert("Failed to update schedule.");

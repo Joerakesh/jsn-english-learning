@@ -1,45 +1,28 @@
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
-import Order from "@/models/order.model"; // Adjust path if necessary
+import Order from "@/models/order.model";
 import TestResult from "@/models/testResult.model";
 import Test from "@/models/test.model";
 import Material from "@/models/material.model";
-
-const connectDB = async () => {
-  if (mongoose.connection.readyState >= 1) return;
-  await mongoose.connect(process.env.MONGODB_URI as string);
-};
+import { getAuthenticatedUser } from "@/config/courseAccess";
 
 export async function GET(request: Request) {
   try {
-    await connectDB();
-
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get("userId");
-
-    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
-      return NextResponse.json(
-        { message: "Invalid or missing User ID" },
-        { status: 400 },
-      );
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ message: "Authentication required" }, { status: 401 });
+    const requestedId = new URL(request.url).searchParams.get("userId");
+    // Keep the original query parameter compatible, but require a verified session.
+    if (requestedId && requestedId !== String(user._id)) {
+      return NextResponse.json({ message: "User identity does not match session" }, { status: 403 });
     }
-
-    // 1. Fetch Material Orders for this user
-    const orders = await Order.find({ user: userId })
-      .populate("material") // Brings in the Material title, subject, etc.
-      .sort({ createdAt: -1 });
-
-    // 2. Fetch Test Results for this user
-    const testResults = await TestResult.find({ user: userId })
-      .populate("test", "title subject examType durationInMinutes") // Brings in Test details
-      .sort({ createdAt: -1 });
-
-    return NextResponse.json({ orders, testResults }, { status: 200 });
-  } catch (error: any) {
-    console.error("Dashboard Fetch Error:", error);
-    return NextResponse.json(
-      { message: "Failed to load dashboard data" },
-      { status: 500 },
-    );
+    const [orders, testResults] = await Promise.all([
+      Order.find({ user: user._id }).populate({ path: "material", model: Material }).sort({ createdAt: -1 }),
+      TestResult.find({ user: user._id }).select("-answers")
+        .populate({ path: "test", model: Test, select: "title subject examType courseCode unitNumber durationInMinutes" })
+        .sort({ createdAt: -1 }),
+    ]);
+    return NextResponse.json({ orders, testResults }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (err) {
+    console.error("Dashboard fetch:", err);
+    return NextResponse.json({ message: "Failed to load dashboard data" }, { status: 500 });
   }
 }

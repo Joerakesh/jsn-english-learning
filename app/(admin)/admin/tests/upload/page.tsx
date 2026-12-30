@@ -94,7 +94,7 @@ export default function AdminTestUploadPage() {
             formData.append("isPremium", form.isPremium.toString());
             formData.append("file", file);
 
-            await axios.post("/api/admin/tests/upload", formData);
+            await axios.post("/api/v2/admin/tests/upload", formData);
 
             setSuccess("Test deployed successfully to the CBT engine!");
 

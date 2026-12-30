@@ -12,7 +12,7 @@ export default function WelcomePoster() {
     useEffect(() => {
         const fetchSchedule = async () => {
             try {
-                const res = await axios.get("/api/schedule");
+                const res = await axios.get("/api/v2/schedule");
 
                 if (res.data && res.data.isActive) {
                     setSchedule(res.data);

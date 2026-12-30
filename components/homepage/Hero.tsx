@@ -41,7 +41,7 @@ export default function Hero() {
                     <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.95] tracking-tighter mb-8">
                         Master Your <br className="hidden md:block" />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600 italic font-serif">
-                            TRB Dreams
+                            English Exams
                         </span>
                     </h1>
 
@@ -52,10 +52,10 @@ export default function Hero() {
 
                     <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
                         <Link
-                            href="/materials"
+                            href="/courses"
                             className="group bg-orange-500 text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-orange-600 transition-all shadow-[0_0_40px_rgba(249,115,22,0.3)] active:scale-95"
                         >
-                            Explore Library
+                            Explore Courses
                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </Link>
                         <Link

@@ -25,7 +25,7 @@ export default function TestDownloadButton({ testId, title, user }: TestDownload
         setIsOpen(false);
 
         if (!user) {
-            router.push("/login?redirect=/online-tests");
+            router.push("/login?redirect=/portal/courses");
             return;
         }
 
@@ -35,7 +35,7 @@ export default function TestDownloadButton({ testId, title, user }: TestDownload
             // The student-facing endpoint validates the signed-in user's course access.
             // It returns the finished PDF, preserving the server-side PDF layout.
             const response = await axios.get(
-                `/api/tests/${encodeURIComponent(testId)}/download`,
+                `/api/v2/tests/${encodeURIComponent(testId)}/download`,
                 {
                     params: { withAnswers },
                     responseType: "blob",
@@ -58,7 +58,7 @@ export default function TestDownloadButton({ testId, title, user }: TestDownload
         } catch (error) {
             console.error("PDF Download Error:", error);
             if (axios.isAxiosError(error) && error.response?.status === 401) {
-                router.push("/login?redirect=/online-tests");
+                router.push("/login?redirect=/portal/courses");
             } else if (axios.isAxiosError(error) && error.response?.status === 403) {
                 alert("You do not have active access to this test's course. Please contact the administrator.");
             } else {
@@ -74,7 +74,7 @@ export default function TestDownloadButton({ testId, title, user }: TestDownload
         e.stopPropagation();
 
         if (!user) {
-            router.push("/login?redirect=/online-tests");
+            router.push("/login?redirect=/portal/courses");
             return;
         }
 

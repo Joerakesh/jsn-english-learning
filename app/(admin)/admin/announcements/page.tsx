@@ -35,7 +35,7 @@ export default function AdminCommunicationsHub() {
 
     const fetchAnnouncements = async () => {
         try {
-            const res = await axios.get("/api/announcements");
+            const res = await axios.get("/api/v2/announcements");
             setAnnouncements(res.data);
         } catch (error) {
             console.error("Failed to fetch announcements");
@@ -50,7 +50,7 @@ export default function AdminCommunicationsHub() {
 
         setSubmitting(true);
         try {
-            const res = await axios.post("/api/announcements", { message: newMessage });
+            const res = await axios.post("/api/v2/announcements", { message: newMessage });
             setAnnouncements([res.data, ...announcements]);
             setNewMessage("");
         } catch (error) {
@@ -65,7 +65,7 @@ export default function AdminCommunicationsHub() {
             setAnnouncements(announcements.map(a =>
                 a._id === id ? { ...a, isActive: !currentStatus } : a
             ));
-            await axios.patch(`/api/announcements/${id}`, { isActive: !currentStatus });
+            await axios.patch(`/api/v2/announcements/${id}`, { isActive: !currentStatus });
         } catch (error) {
             alert("Failed to update status");
             fetchAnnouncements();
@@ -76,7 +76,7 @@ export default function AdminCommunicationsHub() {
         if (!confirm("Are you sure you want to permanently delete this announcement?")) return;
         try {
             setAnnouncements(announcements.filter(a => a._id !== id));
-            await axios.delete(`/api/announcements/${id}`);
+            await axios.delete(`/api/v2/announcements/${id}`);
         } catch (error) {
             alert("Failed to delete announcement");
             fetchAnnouncements();

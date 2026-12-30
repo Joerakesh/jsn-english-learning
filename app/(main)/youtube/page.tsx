@@ -5,6 +5,8 @@ async function getLatestVideos() {
     const API_KEY = process.env.YOUTUBE_API_KEY;
     const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID;
 
+    if (!API_KEY || !CHANNEL_ID) return [];
+
     const url = `https://www.googleapis.com/youtube/v3/search?key=${API_KEY}&channelId=${CHANNEL_ID}&part=snippet,id&order=date&maxResults=6&type=video`;
 
     try {

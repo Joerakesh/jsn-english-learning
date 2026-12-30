@@ -33,7 +33,7 @@ export default function AdminGalleryRegistry() {
 
     const fetchGallery = async () => {
         try {
-            const res = await axios.get("/api/admin/gallery");
+            const res = await axios.get("/api/v2/admin/gallery");
             setItems(res.data || []);
         } catch (err) {
             console.error("Failed to fetch gallery");
@@ -49,7 +49,7 @@ export default function AdminGalleryRegistry() {
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure? This will permanently remove the success story from the homepage and S3.")) return;
         try {
-            await axios.delete(`/api/admin/gallery/${id}`);
+            await axios.delete(`/api/v2/admin/gallery/${id}`);
             setItems((prev) => prev.filter((item) => item._id !== id));
         } catch (err) {
             alert("Deletion failed.");

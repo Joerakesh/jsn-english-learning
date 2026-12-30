@@ -21,7 +21,7 @@ export default function OrderSidebar({ material }: { material: any }) {
     useEffect(() => {
         const checkStatus = async () => {
             try {
-                const res = await axios.get(`/api/orders/check?materialId=${material._id}`);
+                const res = await axios.get(`/api/v2/orders/check?materialId=${material._id}`);
                 if (res.data.isOrdered) setExistingOrder(res.data.order);
             } catch (e) { console.error(e); }
             finally { setLoading(false); }

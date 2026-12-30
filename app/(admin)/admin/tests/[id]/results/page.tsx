@@ -16,7 +16,7 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
     useEffect(() => {
         const fetchResults = async () => {
             try {
-                const res = await axios.get(`/api/admin/tests/${id}/results`);
+                const res = await axios.get(`/api/v2/admin/tests/${id}/results`);
                 setData(res.data);
             } catch (error) {
                 console.error("Failed to fetch test results");
@@ -229,7 +229,7 @@ export default function TestResultsLeaderboard({ params }: { params: Promise<{ i
                                             </td>
                                             <td className="p-6 text-right pr-10">
                                                 <Link
-                                                    href={`/test-review/${result._id}`}
+                                                    href={`/portal/test-review/${result._id}`}
                                                     target="_blank"
                                                     className="inline-flex items-center justify-center w-10 h-10 bg-slate-100 text-slate-400 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-sm"
                                                 >

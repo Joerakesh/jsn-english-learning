@@ -22,7 +22,7 @@ export default function OrderDetailsPage() {
     const [trackingId, setTrackingId] = useState("");
 
     useEffect(() => {
-        axios.get(`/api/orders/${id}`).then((res) => {
+        axios.get(`/api/v2/orders/${id}`).then((res) => {
             setOrder(res.data);
             setStatus(res.data.status);
             setTrackingId(res.data.trackingId || "");
@@ -33,7 +33,7 @@ export default function OrderDetailsPage() {
     const handleUpdate = async () => {
         try {
             setUpdating(true);
-            await axios.patch(`/api/orders/${id}`, { status, trackingId });
+            await axios.patch(`/api/v2/orders/${id}`, { status, trackingId });
             router.refresh();
             alert("Order updated successfully!");
         } catch (e) {
