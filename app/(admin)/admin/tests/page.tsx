@@ -17,7 +17,7 @@ export default function AdminTestAnalyticsPage() {
 
     const fetchAnalytics = async () => {
         try {
-            const res = await axios.get("/api/admin/tests/analytics");
+            const res = await axios.get("/api/v2/admin/tests/analytics");
             setTests(res.data);
             setClassifications(Object.fromEntries((res.data || []).map((t: any) => [t._id, { courseCode: t.courseCode || (t.examType === "UG TRB" ? "UG_TRB" : t.examType === "PG TRB" ? "PG_TRB" : "NET_SET"), unitNumber: t.unitNumber || 1 }])));
         } catch (error) {
@@ -30,7 +30,7 @@ export default function AdminTestAnalyticsPage() {
     const saveClassification = async (testId: string) => {
         setSaving(testId);
         try {
-            await axios.patch(`/api/admin/tests/${testId}`, classifications[testId]);
+            await axios.patch(`/api/v2/admin/tests/${testId}`, classifications[testId]);
             alert("Course and unit saved.");
             fetchAnalytics();
         } catch (error: any) {
@@ -46,7 +46,7 @@ export default function AdminTestAnalyticsPage() {
         try {
             // Optimistic UI removal
             setTests(tests.filter(t => t._id !== testId));
-            await axios.delete(`/api/admin/tests/${testId}`);
+            await axios.delete(`/api/v2/admin/tests/${testId}`);
         } catch (error) {
             alert("Failed to delete test.");
             fetchAnalytics(); // Revert on failure

@@ -41,7 +41,7 @@ export default function AdminTestimonialRegistry() {
 
     const fetchTestimonials = async () => {
         try {
-            const res = await axios.get("/api/testimonials");
+            const res = await axios.get("/api/v2/testimonials");
             setItems(res.data || []);
         } catch (err) {
             console.error("Failed to fetch testimonials");
@@ -57,8 +57,8 @@ export default function AdminTestimonialRegistry() {
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure? This will permanently remove the review from the homepage.")) return;
         try {
-            // Assumes you create a DELETE method in your /api/testimonials route or /api/testimonials/[id]
-            await axios.delete(`/api/testimonials?id=${id}`);
+            // Assumes you create a DELETE method in your /api/v2/testimonials route or /api/v2/testimonials/[id]
+            await axios.delete(`/api/v2/testimonials?id=${id}`);
             setItems((prev) => prev.filter((item) => item._id !== id));
         } catch (err) {
             alert("Deletion failed.");
@@ -73,7 +73,7 @@ export default function AdminTestimonialRegistry() {
         }
         setIsSubmitting(true);
         try {
-            await axios.post("/api/testimonials", formData);
+            await axios.post("/api/v2/testimonials", formData);
             await fetchTestimonials();
             setShowUpload(false);
             setFormData({ name: "", role: "JSN Aspirant", content: "", rating: 5 }); // Reset

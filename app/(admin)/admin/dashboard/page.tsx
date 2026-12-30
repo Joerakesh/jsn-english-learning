@@ -15,7 +15,7 @@ export default function AdminDashboard() {
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                const res = await axios.get("/api/admin/stats");
+                const res = await axios.get("/api/v2/admin/stats");
                 setData(res.data);
             } catch (err) {
                 console.error("Dashboard fetch error");

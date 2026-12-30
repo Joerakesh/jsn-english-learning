@@ -29,7 +29,7 @@ export default function AdminCreateUserPage() {
         setLoading(true);
 
         try {
-            await axios.post("/api/admin/users", form);
+            await axios.post("/api/v2/admin/users", form);
             router.push("/admin/users"); // Route back to the roster
         } catch (err: any) {
             setError(err?.response?.data?.message || "Failed to create user");
@@ -117,7 +117,7 @@ export default function AdminCreateUserPage() {
                                 <p className="text-[11px] font-black text-[#0F172A] uppercase tracking-widest flex items-center gap-2">
                                     <MonitorPlay className="w-4 h-4 text-blue-600" /> Test Access
                                 </p>
-                                <p className="text-[10px] text-slate-500 font-bold mt-1 leading-tight">Grant access to mock exams.</p>
+                                <p className="text-[10px] text-slate-500 font-bold mt-1 leading-tight">Legacy app test access. Assign web course access separately.</p>
                             </div>
                             <label className="relative inline-flex items-center cursor-pointer mt-auto self-start">
                                 <input

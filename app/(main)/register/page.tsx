@@ -34,7 +34,7 @@ export default function RegisterPage() {
 
         try {
             setLoading(true);
-            await axios.post("/api/auth/register", {
+            await axios.post("/api/v2/auth/register", {
                 name,
                 email,
                 password,

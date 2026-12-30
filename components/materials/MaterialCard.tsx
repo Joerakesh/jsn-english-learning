@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { FileText, Lock, BookOpen, Truck, ArrowRight } from "lucide-react";
 
 export default function MaterialCard({ item, user, index }: { item: any, user: any, index: number }) {
-    const href = user ? `/materials/${item._id}` : `/login?redirect=/materials/${item._id}`;
+    const href = user ? `/portal/materials/${item._id}` : `/login?redirect=/portal/materials/${item._id}`;
 
     return (
         <motion.div

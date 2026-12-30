@@ -85,7 +85,7 @@ const NavbarMobile: React.FC<NavbarMobileProps> = ({ links, user, handleLogout }
                                 )}
                                 {user.role === 'user' && (
                                     <Link
-                                        href="/user/dashboard"
+                                        href="/portal"
                                         onClick={() => setOpen(false)}
                                         className="w-full py-4 bg-white/5 text-white text-center font-bold rounded-2xl border border-white/10"
                                     >

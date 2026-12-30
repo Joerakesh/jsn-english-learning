@@ -25,7 +25,7 @@ export default function HeaderAction({ title, type }: HeaderActionProps) {
             <div className="flex items-center gap-2 md:gap-6">
                 {/* Back Button */}
                 <Link
-                    href="/materials"
+                    href="/portal/materials"
                     className="p-2 hover:bg-slate-50 rounded-xl transition-all group flex items-center gap-2"
                 >
                     <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-[#0F172A] group-hover:-translate-x-1 transition-transform" />

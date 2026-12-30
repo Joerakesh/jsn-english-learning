@@ -24,17 +24,17 @@ function LoginForm() {
         setLoading(true);
 
         try {
-            const res = await axios.post("/api/auth/login", {
+            const res = await axios.post("/api/v2/auth/login", {
                 email,
                 password,
             });
 
-            if (redirectTo) {
+            if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//") && !redirectTo.includes("\\") && !/[\x00-\x1f]/.test(redirectTo)) {
                 router.push(redirectTo);
             } else if (res.data.role === "admin") {
                 router.push("/admin/dashboard");
             } else {
-                router.push("/materials");
+                router.push("/portal");
             }
         } catch (err: any) {
             setError(err.response?.data?.message || "Invalid credentials. Please try again.");

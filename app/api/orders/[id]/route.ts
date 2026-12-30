@@ -3,6 +3,8 @@ import { connectDB } from "@/config/dbConnect";
 import Order from "@/models/order.model";
 import { verifyToken } from "@/config/auth";
 import { cookies } from "next/headers";
+import { getAuthenticatedUser } from "@/config/courseAccess";
+import Material from "@/models/material.model";
 
 // PATCH: Update Order Status & Tracking
 export async function PATCH(
@@ -42,8 +44,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params; // ✅ Unwrapping params
-    await connectDB();
-    const order = await Order.findById(id).populate("material").lean();
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ message: "Authentication required" }, { status: 401 });
+    const order = await Order.findOne({ _id: id, ...(user.role === "admin" ? {} : { user: user._id }) }).populate({ path: "material", model: Material }).lean();
 
     if (!order) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });

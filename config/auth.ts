@@ -1,19 +1,13 @@
 import jwt from "jsonwebtoken";
-
-export type AuthPayload = {
-  userId: string;
-  role: "user" | "admin";
-};
+export type AuthPayload = { userId: string; role: "user" | "admin" };
 
 export function verifyToken(token: string): AuthPayload | null {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return null;
   try {
-    console.log(
-      "Happening",
-      jwt.verify(token, process.env.JWT_SECRET!) as AuthPayload,
-    );
-    return jwt.verify(token, process.env.JWT_SECRET!) as AuthPayload;
-  } catch (e) {
-    console.error("JWT verify failed:", e);
+    const payload = jwt.verify(token, secret, { algorithms: ["HS256"] }) as AuthPayload;
+    return typeof payload.userId === "string" && ["user", "admin"].includes(payload.role) ? payload : null;
+  } catch {
     return null;
   }
 }

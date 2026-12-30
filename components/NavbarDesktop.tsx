@@ -82,7 +82,7 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ links, user, handleLogout
                         )}
                         {user.role === 'user' && (
                             <Link
-                                href="/user/dashboard"
+                                href="/portal"
                                 className="text-[10px] font-black uppercase tracking-widest text-white border border-white/20 px-4 py-2 rounded-full hover:bg-white hover:text-[#0F172A] transition-all"
                             >
                                 Dashboard

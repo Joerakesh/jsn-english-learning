@@ -31,7 +31,7 @@ export default function CheckoutModal({ isOpen, onClose, material }: any) {
         try {
             setIsSubmitting(true);
             // 1. Save order to MongoDB
-            await axios.post("/api/orders", {
+            await axios.post("/api/v2/orders", {
                 materialId: material._id,
                 name: address.name,
                 phone: address.phone,

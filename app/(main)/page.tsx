@@ -4,6 +4,7 @@ import axios from "axios";
 
 // Homepage Components
 import Hero from "@/components/homepage/Hero";
+import CourseCatalog from "@/components/homepage/CourseCatalog";
 import AnnouncementMarquee from "@/components/homepage/AnnouncementMarquee";
 import AnnouncementsGrid from "@/components/homepage/AnnouncementsGrid";
 import StatsBar from "@/components/homepage/StatsBar";
@@ -20,7 +21,7 @@ export default function HomePage() {
   useEffect(() => {
     const fetchAnnouncements = async () => {
       try {
-        const res = await axios.get("/api/announcements?active=true");
+        const res = await axios.get("/api/v2/announcements?active=true");
         setAnnouncements(res.data);
       } catch (error) {
         console.error("Failed to load announcements", error);
@@ -37,6 +38,8 @@ export default function HomePage() {
         <Hero />
         <AnnouncementMarquee announcements={announcements} />
       </div>
+
+      <CourseCatalog />
 
       {/* Grid of Announcements */}
       <AnnouncementsGrid announcements={announcements} />

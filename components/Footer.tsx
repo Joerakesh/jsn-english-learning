@@ -49,8 +49,8 @@ export default function Footer() {
                 <div>
                     <h4 className="text-white font-semibold mb-4">Quick Links</h4>
                     <ul className="space-y-2 text-sm">
-                        <li><Link href="/materials" className="hover:text-white transition-colors">Study Materials</Link></li>
-                        <li><Link href="/tests" className="hover:text-white transition-colors">Online Tests</Link></li>
+                        <li><Link href="/portal/materials" className="hover:text-white transition-colors">Study Materials</Link></li>
+                        <li><Link href="/portal/courses" className="hover:text-white transition-colors">Student Portal</Link></li>
                         <li><Link href="/youtube" className="hover:text-white transition-colors">YouTube Channel</Link></li>
                         <li><Link href="/about" className="hover:text-white transition-colors">About Dr. Nathan</Link></li>
                         <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy and Policy</Link></li>

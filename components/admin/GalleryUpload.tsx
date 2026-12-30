@@ -24,7 +24,7 @@ export default function GalleryUpload({ onUploadSuccess }: { onUploadSuccess: ()
         formData.append("mediaType", mediaType);
 
         try {
-            await axios.post("/api/admin/gallery", formData);
+            await axios.post("/api/v2/admin/gallery", formData);
             setMessage("Upload successful!");
             setFile(null);
             setTitle("");

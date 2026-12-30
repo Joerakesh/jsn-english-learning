@@ -10,8 +10,7 @@ export type NavLink = { label: string; href: string };
 
 const NAV_LINKS: NavLink[] = [
     { label: "Home", href: "/" },
-    { label: "Study Materials", href: "/materials" },
-    { label: "Online Tests", href: "/online-tests" },
+    { label: "Courses", href: "/courses" },
     { label: "Pricing", href: "/pricing" },
     { label: "Gallery", href: "/gallery" },
     { label: "YouTube", href: "/youtube" },
@@ -27,7 +26,7 @@ const Navbar = () => {
     useEffect(() => {
         const checkAuth = async () => {
             try {
-                const { data } = await axios.get("/api/auth/me");
+                const { data } = await axios.get("/api/v2/auth/me");
                 if (data.success && data.user) {
                     setUser(data.user);
                 } else {
@@ -42,7 +41,7 @@ const Navbar = () => {
 
     const handleLogout = async () => {
         try {
-            await axios.post("/api/auth/logout");
+            await axios.post("/api/v2/auth/logout");
             setUser(null);
             router.push("/login");
             router.refresh();

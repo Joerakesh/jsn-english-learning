@@ -18,7 +18,7 @@ export default function CourseAccessAdminPage() {
 
   const load = async () => {
     setLoading(true); setError("");
-    try { const { data } = await axios.get("/api/admin/course-access"); setUsers(data); }
+    try { const { data } = await axios.get("/api/v2/admin/course-access"); setUsers(data); }
     catch { setError("Could not load course access. Check your admin session."); }
     finally { setLoading(false); }
   };
@@ -27,7 +27,7 @@ export default function CourseAccessAdminPage() {
   const act = async (userId: string, course: string, action: string) => {
     const key = userId + course;
     setBusy(key); setError("");
-    try { await axios.patch("/api/admin/course-access", { userId, course, action }); await load(); }
+    try { await axios.patch("/api/v2/admin/course-access", { userId, course, action }); await load(); }
     catch (e: any) { setError(e?.response?.data?.message || "Update failed"); }
     finally { setBusy(""); }
   };

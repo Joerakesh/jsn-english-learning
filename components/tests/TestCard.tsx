@@ -5,7 +5,7 @@ import { PlayCircle, Lock, BookOpen, Clock, CheckCircle2, ArrowRight } from "luc
 import TestDownloadButton from "@/components/TestDownloadButton";
 
 export default function TestCard({ item, user, index }: { item: any, user: any, index: number }) {
-    const href = user ? `/take-test/${item._id}` : `/login?redirect=/take-test/${item._id}`;
+    const href = user ? `/portal/take-test/${item._id}` : `/login?redirect=/portal/take-test/${item._id}`;
 
     return (
         <motion.div

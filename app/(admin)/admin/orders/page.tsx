@@ -42,8 +42,8 @@ export default function AdminOrdersPage() {
 
     const fetchOrders = async () => {
         try {
-            // Assuming your GET /api/orders endpoint returns all orders for the admin
-            const res = await axios.get("/api/orders");
+            // Assuming your GET /api/v2/orders endpoint returns all orders for the admin
+            const res = await axios.get("/api/v2/orders");
             setOrders(res.data || []);
         } catch (error) {
             console.error("Failed to fetch orders");
@@ -58,7 +58,7 @@ export default function AdminOrdersPage() {
             // Optimistic UI update
             setOrders(orders.map(o => o._id === orderId ? { ...o, status: newStatus as any } : o));
 
-            await axios.patch(`/api/orders/${orderId}`, { status: newStatus });
+            await axios.patch(`/api/v2/orders/${orderId}`, { status: newStatus });
         } catch (error) {
             alert("Failed to update order status.");
             setOrders(originalOrders); // Revert on failure
