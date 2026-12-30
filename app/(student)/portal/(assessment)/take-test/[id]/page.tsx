@@ -89,7 +89,7 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
         if (mobilePaletteRef.current) {
             const activeButton = mobilePaletteRef.current.children[currentIndex] as HTMLElement;
             if (activeButton) {
-                activeButton.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                activeButton.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: 'center', block: 'nearest' });
             }
         }
     }, [currentIndex]);
@@ -126,29 +126,29 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
     // --- RENDER SCREENS ---
 
     if (loading) return (
-        <div className="h-screen w-screen flex flex-col items-center justify-center bg-white">
-            <Loader2 className="w-12 h-12 animate-spin text-orange-500 mb-4" />
+        <div className="h-screen w-full flex flex-col items-center justify-center bg-white">
+            <Loader2 className="w-12 h-12 animate-spin text-blue-600 mb-4" />
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Loading Exam Engine...</p>
         </div>
     );
 
     if (authError) return (
-        <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50">
+        <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50">
             <ShieldAlert className="w-16 h-16 text-red-500 mb-6" />
-            <h1 className="text-2xl font-black text-[#0F172A] tracking-tight mb-2">Access Restricted</h1>
+            <h1 className="text-2xl font-black text-[#202822] tracking-tight mb-2">Access Restricted</h1>
         </div>
     );
 
     if (paymentError) return (
-        <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-50 px-6 text-center">
-            <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mb-6">
-                <Lock className="w-10 h-10 text-orange-500" />
+        <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50 px-6 text-center">
+            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+                <Lock className="w-10 h-10 text-blue-600" />
             </div>
-            <h1 className="text-3xl font-black text-[#0F172A] tracking-tight mb-4">Premium Access Required</h1>
+            <h1 className="text-3xl font-black text-[#202822] tracking-tight mb-4">Premium Access Required</h1>
             <p className="text-slate-500 font-medium max-w-md mx-auto mb-8">
                 You do not have active access to this course. Request access in the course library.
             </p>
-            <Link href="/portal/courses" className="bg-[#0F172A] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-black transition-all shadow-xl shadow-slate-900/10">
+            <Link href="/portal/courses" className="bg-[#202822] text-white px-8 py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-black transition-all shadow-xl shadow-slate-900/10">
                 Return to Dashboard
             </Link>
         </div>
@@ -157,12 +157,12 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
     const currentQuestion = questions[currentIndex];
 
     return (
-        <main className="h-[100dvh] w-screen flex flex-col bg-[#F8FAFC] overflow-hidden">
+        <main className="h-[100dvh] w-full flex flex-col bg-[#faf9f6] overflow-hidden">
             {/* Top Navigation Bar */}
-            <header className="flex items-center justify-between px-4 md:px-6 py-4 bg-white border-b border-slate-200 z-50 shrink-0 shadow-sm">
+            <header className="flex flex-wrap items-center justify-between px-4 md:px-6 py-4 bg-white border-b border-slate-200 z-50 shrink-0 shadow-sm">
                 <div className="flex-1 truncate pr-4">
-                    <h1 className="text-base md:text-xl font-black text-[#0F172A] leading-tight truncate">{testData.title}</h1>
-                    <span className="text-[9px] md:text-[10px] font-bold tracking-[0.2em] uppercase text-orange-500">
+                    <h1 className="text-base md:text-xl font-black text-[#202822] leading-tight truncate">{testData.title}</h1>
+                    <span className="text-[9px] md:text-[10px] font-bold tracking-[0.2em] uppercase text-blue-600">
                         {testData.examType} • {testData.subject}
                     </span>
                 </div>
@@ -172,10 +172,10 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                 </div>
             </header>
 
-            <div className="flex flex-1 overflow-hidden flex-col md:flex-row relative">
+            <div className="flex flex-1 overflow-hidden flex-col lg:flex-row relative">
 
                 {/* --- LEFT SIDEBAR: Question Palette (Desktop Only) --- */}
-                <aside className="hidden md:flex w-80 bg-white border-r border-slate-200 p-6 overflow-y-auto shrink-0 flex-col">
+                <aside className="hidden lg:flex w-64 xl:w-72 bg-white border-r border-slate-200 p-6 overflow-y-auto shrink-0 flex-col">
                     <div className="flex items-center gap-2 mb-6 text-slate-400">
                         <Grid3X3 size={18} />
                         <span className="text-[10px] font-black uppercase tracking-widest">Question Palette</span>
@@ -190,7 +190,7 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                                     key={q._id}
                                     onClick={() => setCurrentIndex(idx)}
                                     className={`w-full aspect-square rounded-xl text-xs font-black transition-all flex items-center justify-center border-2
-                                        ${isCurrent ? 'border-[#0F172A] ring-4 text-amber-500 bg-amber-100 ring-slate-100' :
+                                        ${isCurrent ? 'border-[#202822] ring-4 text-amber-500 bg-amber-100 ring-slate-100' :
                                             isAnswered ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-slate-50 text-slate-400 border-transparent hover:bg-slate-100'}`}
                                 >
                                     {idx + 1}
@@ -206,30 +206,30 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                         </div>
                         <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-500">
                             <span>Pending</span>
-                            <span className="text-orange-500">{questions.length - Object.keys(answers).length}</span>
+                            <span className="text-blue-600">{questions.length - Object.keys(answers).length}</span>
                         </div>
                     </div>
                 </aside>
 
                 {/* --- RIGHT PANEL: Active Question Area --- */}
-                <div className="flex-1 flex flex-col overflow-hidden relative bg-[#F8FAFC]">
+                <div className="flex-1 min-w-0 flex flex-col overflow-hidden relative bg-[#faf9f6]">
 
                     {/* STICKY QUESTION BLOCK */}
-                    <div className="bg-white border-b border-slate-200 px-4 py-6 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] shrink-0 max-h-[40vh] overflow-y-auto">
+                    <div className="bg-white border-b border-slate-200 px-4 py-4 md:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.03)] shrink-0 max-h-[40vh] overflow-y-auto">
                         <div className="max-w-3xl mx-auto flex gap-4">
                             {/* Question Number Badge */}
-                            <span className="w-8 h-8 md:w-10 md:h-10 shrink-0 bg-[#0F172A] text-white rounded-xl flex items-center justify-center font-black text-sm">
+                            <span className="w-8 h-8 md:w-10 md:h-10 shrink-0 bg-[#202822] text-white rounded-xl flex items-center justify-center font-black text-sm">
                                 {currentIndex + 1}
                             </span>
                             {/* Question Text */}
-                            <h2 className="text-lg md:text-2xl font-bold text-[#0F172A] leading-relaxed mt-0.5 md:mt-1">
+                            <h2 className="text-lg md:text-2xl font-bold text-[#202822] leading-relaxed mt-0.5 md:mt-1">
                                 {currentQuestion.questionText}
                             </h2>
                         </div>
                     </div>
 
                     {/* SCROLLABLE OPTIONS BLOCK */}
-                    <div className="flex-1 overflow-y-auto px-4 py-6 md:p-8">
+                    <div className="flex-1 overflow-y-auto px-4 py-4 md:p-8">
                         <div className="max-w-3xl mx-auto">
                             <div className="grid gap-3 md:gap-4">
                                 {currentQuestion.shuffledOptions.map((opt: any, i: number) => {
@@ -239,13 +239,13 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                                             key={i}
                                             onClick={() => handleSelectOption(currentQuestion._id, opt.originalIndex)}
                                             className={`text-left w-full p-4 md:p-6 rounded-2xl border-2 transition-all font-semibold flex items-center justify-between group
-                                                ${isSelected ? 'border-orange-500 bg-orange-50/50 text-orange-900 shadow-md' : 'border-slate-100 bg-white hover:border-orange-200 hover:bg-slate-50 text-slate-700'}`}
+                                                ${isSelected ? 'border-blue-500 bg-blue-50/50 text-blue-900 shadow-md' : 'border-slate-100 bg-white hover:border-blue-200 hover:bg-slate-50 text-slate-700'}`}
                                         >
-                                            <span className="text-sm md:text-base pr-4 leading-relaxed">{opt.text}</span>
+                                            <span className="text-sm md:text-base pr-4 leading-relaxed break-words min-w-0">{opt.text}</span>
 
                                             {/* Custom Radio Circle */}
                                             <div className={`w-5 h-5 md:w-6 md:h-6 rounded-full border-2 flex items-center justify-center transition-colors shrink-0
-                                                ${isSelected ? 'border-orange-500 bg-orange-500' : 'border-slate-300 group-hover:border-orange-300'}`}>
+                                                ${isSelected ? 'border-blue-500 bg-blue-500' : 'border-slate-300 group-hover:border-blue-300'}`}>
                                                 {isSelected && <div className="w-2 h-2 md:w-2.5 md:h-2.5 bg-white rounded-full" />}
                                             </div>
                                         </button>
@@ -261,7 +261,7 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                         {/* MOBILE QUESTION PALETTE (Horizontal Scroll, hidden on desktop) */}
                         <div
                             ref={mobilePaletteRef}
-                            className="md:hidden flex items-center gap-2 px-4 py-3 overflow-x-auto bg-slate-50 border-b border-slate-100 hide-scrollbar"
+                            className="lg:hidden flex items-center gap-2 px-4 py-3 overflow-x-auto bg-slate-50 border-b border-slate-100 hide-scrollbar"
                         >
                             {questions.map((q, idx) => {
                                 const isAnswered = answers[q._id] !== undefined;
@@ -271,7 +271,7 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                                         key={q._id}
                                         onClick={() => setCurrentIndex(idx)}
                                         className={`w-10 h-10 shrink-0 rounded-xl text-xs font-black transition-all flex items-center justify-center border-2
-                                            ${isCurrent ? 'border-[#0F172A] ring-2 text-amber-500 bg-amber-100 ring-slate-100' :
+                                            ${isCurrent ? 'border-[#202822] ring-2 text-amber-500 bg-amber-100 ring-slate-100' :
                                                 isAnswered ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-100'}`}
                                     >
                                         {idx + 1}
@@ -281,21 +281,21 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                         </div>
 
                         {/* PREV / NEXT / SUBMIT BUTTONS */}
-                        <div className="px-4 py-4 md:px-8 md:py-6">
-                            <div className="max-w-3xl mx-auto flex items-center justify-between">
+                        <div className="px-3 py-3 md:px-8 md:py-5">
+                            <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between">
                                 <button
                                     onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
                                     disabled={currentIndex === 0}
-                                    className="flex items-center gap-2 px-4 py-3 md:px-6 md:py-4 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest text-slate-500 hover:bg-slate-50 hover:text-[#0F172A] transition-all disabled:opacity-30 disabled:hover:bg-transparent"
+                                    className="flex items-center gap-2 px-4 py-3 md:px-6 md:py-4 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest text-slate-500 hover:bg-slate-50 hover:text-[#202822] transition-all disabled:opacity-30 disabled:hover:bg-transparent"
                                 >
-                                    <ChevronLeft size={16} /> <span className="hidden sm:inline">Previous</span>
+                                    <ChevronLeft size={16} /> <span className="inline">Previous</span>
                                 </button>
 
                                 {currentIndex === questions.length - 1 ? (
                                     <button
                                         onClick={() => submitTest()}
                                         disabled={submitting}
-                                        className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 transition-all disabled:opacity-50"
+                                        className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-emerald-500/20 transition-all disabled:opacity-50"
                                     >
                                         {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 size={16} />}
                                         {submitting ? 'Grading...' : 'Submit'}
@@ -303,9 +303,9 @@ export default function ActiveTestPage({ params }: { params: Promise<{ id: strin
                                 ) : (
                                     <button
                                         onClick={() => setCurrentIndex(prev => Math.min(questions.length - 1, prev + 1))}
-                                        className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest bg-[#0F172A] text-white hover:bg-black shadow-lg shadow-slate-900/20 transition-all"
+                                        className="flex items-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-xl font-black uppercase text-[10px] md:text-xs tracking-widest bg-[#202822] text-white hover:bg-black shadow-lg shadow-slate-900/20 transition-all"
                                     >
-                                        <span className="hidden sm:inline">Next</span> <ChevronRight size={16} />
+                                        <span className="inline">Next</span> <ChevronRight size={16} />
                                     </button>
                                 )}
                             </div>

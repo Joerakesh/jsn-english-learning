@@ -1,80 +1,15 @@
 import Link from "next/link";
+import { ArrowRight, Check, BookOpen, GraduationCap } from "lucide-react";
+import PageIntro from "@/components/editorial/PageIntro";
 
+export const metadata={title:"About"};
 export default function AboutPage() {
-    return (
-        <main className="bg-white">
-            <section className="max-w-7xl mx-auto px-6 py-20">
-                <h1 className="text-4xl font-bold text-slate-900">
-                    Dr. S. Jerald Sagaya Nathan
-                </h1>
-                <p className="mt-2 text-lg text-slate-600">
-                    Founder & Chief Educator – JSN English Learning
-                </p>
-
-                <div className="mt-10 grid md:grid-cols-3 gap-10">
-                    {/* Profile */}
-                    <div className="md:col-span-2">
-                        <p className="text-slate-700 leading-relaxed">
-                            With over 13 years of dedicated experience in English education
-                            and TRB coaching, Dr. S. Jerald Sagaya Nathan has transformed the
-                            lives of thousands of students across Tamil Nadu through
-                            innovative teaching methods and unwavering commitment to
-                            academic excellence.
-                        </p>
-
-                        <p className="mt-4 text-slate-700 leading-relaxed">
-                            His expertise in English Literature, Grammar & Composition, and
-                            competitive examinations has established JSN English Learning as
-                            a trusted destination for TRB aspirants.
-                        </p>
-
-                        {/* Education */}
-                        <h2 className="mt-8 text-2xl font-semibold text-slate-900">
-                            Educational Background
-                        </h2>
-                        <ul className="mt-4 space-y-2 text-slate-700">
-                            <li>• Ph.D. in English Literature</li>
-                            <li>• M.A. English Literature</li>
-                            <li>• M.A. Journalism & Mass Communication</li>
-                            <li>• UGC-NET Qualified</li>
-                            <li>• TNSET Qualified</li>
-                        </ul>
-
-                        {/* Philosophy */}
-                        <h2 className="mt-8 text-2xl font-semibold text-slate-900">
-                            Teaching Philosophy
-                        </h2>
-                        <ul className="mt-4 space-y-2 text-slate-700">
-                            <li>• Student-centered learning</li>
-                            <li>• Excellence through consistent practice</li>
-                            <li>• Innovative teaching methods</li>
-                            <li>• Holistic academic development</li>
-                        </ul>
-                    </div>
-
-                    {/* Sidebar */}
-                    <aside className="bg-slate-50 rounded-xl p-6">
-                        <h3 className="text-xl font-semibold text-slate-900">
-                            Academic Highlights
-                        </h3>
-
-                        <ul className="mt-4 space-y-3 text-slate-700">
-                            <li>✔ 13+ Years Teaching Experience</li>
-                            <li>✔ 8000+ Students Taught</li>
-                            <li>✔ 95% TRB Success Rate</li>
-                            <li>✔ 15+ Research Publications</li>
-                            <li>✔ Assistant Professor of English</li>
-                        </ul>
-
-                        <Link
-                            href="/contact"
-                            className="inline-block mt-6 w-full text-center bg-slate-900 text-white py-3 rounded-lg hover:bg-slate-800 transition"
-                        >
-                            Contact Dr. Nathan
-                        </Link>
-                    </aside>
-                </div>
-            </section>
-        </main>
-    );
+  return <main>
+    <PageIntro label="About JSN" title="An educator’s approach to English." description="Focused teaching, consistent practice and guidance for aspiring English teachers and scholars."/>
+    <section className="section-pad section-rule"><div className="site-container founder-grid">
+      <div className="founder-image"><img src="/images/dr-jerald-nathan.jpg" alt="Dr. S. Jerald Sagaya Nathan" loading="eager"/></div>
+      <div className="founder-text"><p className="section-kicker">Founder & chief educator</p><h2 className="section-title">Dr. S. Jerald Sagaya Nathan</h2><p className="lede">With over 13 years of experience in English education and TRB coaching, Dr. Nathan teaches English literature, grammar, composition and competitive exam preparation.</p><p className="muted leading-relaxed">Assistant Professor of English, St. Joseph’s College (Autonomous), Tiruchirappalli.</p><ul>{["Ph.D. in English Literature","M.A. English Literature","M.A. Journalism & Mass Communication","UGC-NET qualified","TNSET qualified"].map(item=><li key={item}><Check size={17}/>{item}</li>)}</ul><Link href="/contact" className="site-button primary">Get in touch <ArrowRight size={18}/></Link></div>
+    </div></section>
+    <section className="section-rule section-pad"><div className="site-container"><div className="section-heading"><div><p className="section-kicker mb-3">Teaching philosophy</p><h2 className="section-title">Learn with clarity.</h2></div></div><div className="grid md:grid-cols-2 gap-3"><article className="editorial-card"><BookOpen size={24}/><h3 className="font-serif text-3xl mt-4">Understand the subject.</h3><p className="muted leading-relaxed mt-3">Student-centred learning and clear explanations help build a solid foundation in English literature and grammar.</p></article><article className="editorial-card"><GraduationCap size={24}/><h3 className="font-serif text-3xl mt-4">Practise consistently.</h3><p className="muted leading-relaxed mt-3">Unit-wise preparation and regular assessments connect knowledge with the demands of competitive examinations.</p></article></div></div></section>
+  </main>;
 }

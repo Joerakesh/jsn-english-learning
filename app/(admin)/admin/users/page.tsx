@@ -67,18 +67,18 @@ export default function AdminUsersPage() {
     );
 
     if (loading) return (
-        <div className="h-full min-h-[50vh] flex items-center justify-center bg-[#F8FAFC]">
+        <div className="h-full min-h-[50vh] flex items-center justify-center bg-[#faf9f6]">
             <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
         </div>
     );
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto">
 
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-3xl font-black text-[#0F172A] tracking-tighter">Student Roster</h1>
+                    <h1 className="text-3xl font-black text-[#202822] tracking-tighter">Student Roster</h1>
                     <p className="text-slate-500 font-bold text-sm mt-1">Manage legacy app permissions and user accounts. Website course grants are managed under Course Access.</p>
                 </div>
                 <Link href="/admin/users/create" className="bg-blue-600 text-white px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2">
@@ -88,7 +88,7 @@ export default function AdminUsersPage() {
 
             {/* Search & List */}
             <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
-                <div className="p-8 border-b border-slate-50 flex items-center justify-between">
+                <div className="p-4 sm:p-6 border-b border-slate-50 flex flex-wrap items-center justify-between">
                     <div className="relative w-full max-w-md">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                         <input
@@ -124,7 +124,7 @@ export default function AdminUsersPage() {
 
                                     return (
                                         <tr key={user._id} className="hover:bg-blue-50/30 transition-colors group">
-                                            <td className="p-6 pl-10 font-bold text-[#0F172A]">{user.name}</td>
+                                            <td className="p-6 pl-10 font-bold text-[#202822]">{user.name}</td>
                                             <td className="p-6 text-sm text-slate-500 font-medium">{user.email}</td>
 
                                             {/* ✅ NEW: Granular Permissions Toggles */}

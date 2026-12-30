@@ -29,24 +29,24 @@ export default function OrderSidebar({ material }: { material: any }) {
         checkStatus();
     }, [material._id]);
     if (loading) return (
-        <div className="p-8 flex flex-col items-center justify-center space-y-3">
+        <div className="p-4 sm:p-6 flex flex-col items-center justify-center space-y-3">
             <Loader2 className="w-6 h-6 animate-spin text-orange-500" />
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Checking Registry...</p>
         </div>
     );
 
     return (
-        <div className="p-6 md:p-8 space-y-8 bg-white rounded-[2.5rem]">
+        <div className="p-4 sm:p-6 space-y-8 bg-white rounded-[2.5rem]">
             {/* SECTION 1: HEADER & PRICE */}
             <div className="space-y-3">
                 <div className="inline-flex items-center gap-2 text-orange-600 bg-orange-50 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest">
                     <PackageCheck className="w-3.5 h-3.5" /> Physical Courier Copy
                 </div>
-                <h2 className="text-xl font-black text-[#0F172A] leading-tight tracking-tighter">
+                <h2 className="text-xl font-black text-[#202822] leading-tight tracking-tighter">
                     {material.title}
                 </h2>
                 <div className="flex items-baseline gap-2 mt-2">
-                    <span className="text-3xl font-black text-[#0F172A]">₹{material.price}</span>
+                    <span className="text-3xl font-black text-[#202822]">₹{material.price}</span>
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Incl. Shipping</span>
                 </div>
             </div>
@@ -111,7 +111,7 @@ export default function OrderSidebar({ material }: { material: any }) {
 
                         {/* Tracking ID Display */}
                         {existingOrder.trackingId && existingOrder.status !== "CANCELLED" && (
-                            <div className="p-3 bg-[#0F172A] rounded-xl text-white text-center shadow-lg shadow-blue-900/10">
+                            <div className="p-3 bg-[#202822] rounded-xl text-white text-center shadow-lg shadow-blue-900/10">
                                 <p className="text-[7px] font-black text-orange-500 uppercase tracking-[0.2em] mb-1">Live Tracking ID</p>
                                 <p className="text-[10px] font-black tracking-widest">{existingOrder.trackingId}</p>
                             </div>
@@ -152,7 +152,7 @@ function SpecItem({ label, value }: { label: string; value: string }) {
 
 function StatusRow({ label, status, active }: any) {
     return (
-        <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+        <div className="flex flex-wrap items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
             <div className="flex items-center gap-2">
                 {label === "Verification" ? <Clock size={14} className="text-orange-500" /> : <Package size={14} className="text-slate-400" />}
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{label}</span>

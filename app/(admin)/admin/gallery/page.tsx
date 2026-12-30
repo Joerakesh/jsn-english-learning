@@ -57,12 +57,12 @@ export default function AdminGalleryRegistry() {
     };
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto min-h-screen">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto min-h-screen">
 
             {/* --- HEADER SECTION --- */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-4xl font-black text-[#0F172A] tracking-tighter flex items-center gap-3">
+                    <h1 className="text-4xl font-black text-[#202822] tracking-tighter flex items-center gap-3">
                         Success Registry
                     </h1>
                     <p className="text-slate-500 font-bold text-sm mt-1">Manage student testimonials and visual proof of results.</p>
@@ -70,7 +70,7 @@ export default function AdminGalleryRegistry() {
 
                 <button
                     onClick={() => setShowUpload(!showUpload)}
-                    className="bg-[#0F172A] text-white px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-slate-900/20 hover:bg-blue-600 transition-all active:scale-95 flex items-center gap-2"
+                    className="bg-[#202822] text-white px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-slate-900/20 hover:bg-blue-600 transition-all active:scale-95 flex items-center gap-2"
                 >
                     {showUpload ? <X size={16} /> : <Plus size={16} />}
                     {showUpload ? "Close Registry" : "Register New Success"}
@@ -89,7 +89,7 @@ export default function AdminGalleryRegistry() {
 
             {/* --- CONTENT GRID --- */}
             <div className="bg-white rounded-[3rem] border border-slate-100 shadow-[0_30px_60px_rgba(0,0,0,0.02)] overflow-hidden">
-                <div className="p-8 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
+                <div className="p-4 sm:p-6 border-b border-slate-50 flex flex-wrap items-center justify-between bg-slate-50/30">
                     <div className="flex items-center gap-2">
                         <LayoutGrid className="w-4 h-4 text-slate-400" />
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Active Success Assets</span>
@@ -106,11 +106,11 @@ export default function AdminGalleryRegistry() {
                         <div className="bg-slate-50 w-20 h-20 rounded-[2rem] flex items-center justify-center mx-auto mb-6 border border-slate-100 text-slate-300">
                             <ImageIcon size={32} />
                         </div>
-                        <h3 className="text-xl font-black text-[#0F172A]">No records found</h3>
+                        <h3 className="text-xl font-black text-[#202822]">No records found</h3>
                         <p className="text-slate-500 text-sm font-medium mt-1">Start by registering your first student testimonial.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 p-1 bg-slate-50">
+                    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-1 p-1 bg-slate-50">
                         {items.map((item) => (
                             <div key={item._id} className="bg-white p-6 flex flex-col group transition-all hover:z-10 hover:shadow-2xl">
 
@@ -136,7 +136,7 @@ export default function AdminGalleryRegistry() {
 
                                 {/* Details */}
                                 <div className="flex-1">
-                                    <h3 className="text-lg font-black text-[#0F172A] leading-tight mb-2 group-hover:text-blue-600 transition-colors">
+                                    <h3 className="text-lg font-black text-[#202822] leading-tight mb-2 group-hover:text-blue-600 transition-colors">
                                         {item.title}
                                     </h3>
                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
@@ -145,7 +145,7 @@ export default function AdminGalleryRegistry() {
                                 </div>
 
                                 {/* Actions */}
-                                <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between">
+                                <div className="mt-8 pt-6 border-t border-slate-50 flex flex-wrap items-center justify-between">
                                     <div className="flex gap-1">
                                         <a
                                             href={item.mediaUrl}
@@ -167,7 +167,7 @@ export default function AdminGalleryRegistry() {
                     </div>
                 )}
 
-                <div className="p-8 bg-slate-50/50 flex items-center justify-between">
+                <div className="p-4 sm:p-6 bg-slate-50/50 flex flex-wrap items-center justify-between">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">
                         &copy; 2026 JWS Technologies Security Protocol
                     </p>

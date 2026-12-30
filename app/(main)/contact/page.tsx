@@ -1,19 +1,15 @@
 "use client";
-import ContactHero from "@/components/contact/ContactHero";
-import ContactInfo from "@/components/contact/ContactInfo";
-import ContactForm from "@/components/contact/ContactForm";
-
-export default function ContactPage() {
-    return (
-        <main className="min-h-screen bg-[#F8FAFC] flex flex-col">
-            <ContactHero />
-
-            <section className="max-w-7xl mx-auto px-6 py-20 w-full flex-1 -mt-10 relative z-20">
-                <div className="grid lg:grid-cols-5 gap-12 lg:gap-16 items-start">
-                    <ContactInfo />
-                    <ContactForm />
-                </div>
-            </section>
-        </main>
-    );
+import { useState } from "react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import PageIntro from "@/components/editorial/PageIntro";
+export default function ContactPage(){
+  const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[category,setCategory]=useState("Course enquiry"),[message,setMessage]=useState("");
+  const [opened,setOpened]=useState(false);
+  function submit(e:React.FormEvent){e.preventDefault();const body=`Name: ${name}\nEmail: ${email}\nPhone: ${phone||"Not provided"}\n\n${message}`;window.location.href=`mailto:jsnathan1981@gmail.com?subject=${encodeURIComponent("JSN English Learning — "+category)}&body=${encodeURIComponent(body)}`;setOpened(true);}
+  return <main><PageIntro label="Contact" title="Let’s talk about your next step." description="Ask about course access, exam preparation, batch availability or help with your student account."/>
+    <div className="site-container grid gap-4 lg:grid-cols-[.8fr_1.2fr] pb-16 md:pb-24">
+      <section className="editorial-card grid gap-6 content-start"><div><Mail size={22}/><h2 className="font-semibold mt-3">Email</h2><a className="text-link break-all mt-2" href="mailto:jsnathan1981@gmail.com">jsnathan1981@gmail.com</a></div><div className="border-t border-[#d9ddd5] pt-5"><Phone size={22}/><h2 className="font-semibold mt-3">Phone</h2><div className="grid gap-2 mt-2"><a className="text-link" href="tel:+919843287913">+91 98432 87913</a><a className="text-link" href="tel:+919629287913">+91 96292 87913</a></div><a className="site-button secondary mt-4" href="https://wa.me/919843287913" target="_blank" rel="noopener noreferrer">Chat on WhatsApp <ArrowUpRight size={16}/></a></div><div className="border-t border-[#d9ddd5] pt-5"><MapPin size={22}/><h2 className="font-semibold mt-3">Address</h2><p className="muted leading-relaxed mt-2">245/8, Astalakshmi Avenue, First Main Road, Vasan Valley, Rettaivaikal Post, Tiruchirappalli – 620102, Tamil Nadu, India.</p></div></section>
+      <section className="editorial-card"><h2 className="section-title !text-4xl mb-3">Write to us.</h2><p className="muted leading-relaxed mb-6">Compose a message and open your email app to send it.</p><form onSubmit={submit} className="auth-form"><div className="grid sm:grid-cols-2 gap-4"><div className="form-field"><label htmlFor="contact-name">Name</label><input id="contact-name" autoComplete="name" required value={name} onChange={e=>setName(e.target.value)} placeholder="Your full name"/></div><div className="form-field"><label htmlFor="contact-email">Email</label><input id="contact-email" autoComplete="email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div><div className="form-field"><label htmlFor="contact-phone">Phone (optional)</label><input id="contact-phone" autoComplete="tel" type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+91"/></div><div className="form-field"><label htmlFor="contact-category">Topic</label><select id="contact-category" value={category} onChange={e=>setCategory(e.target.value)}>{["Course enquiry","Test access","Technical support","Study materials","General enquiry"].map(c=><option key={c}>{c}</option>)}</select></div></div><div className="form-field"><label htmlFor="contact-message">Message</label><textarea id="contact-message" required minLength={3} rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="How can we help?"/></div><button type="submit" className="site-button primary self-start">Open email app <ArrowUpRight size={17}/></button>{opened&&<p role="status" className="muted text-sm">Your draft has been prepared. Send it from your email app when ready.</p>}</form></section>
+    </div>
+  </main>;
 }

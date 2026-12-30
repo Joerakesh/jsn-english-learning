@@ -54,18 +54,18 @@ export default function AdminTestAnalyticsPage() {
     };
 
     if (loading) return (
-        <div className="h-full flex items-center justify-center bg-[#F8FAFC] min-h-[50vh]">
+        <div className="h-full flex items-center justify-center bg-[#faf9f6] min-h-[50vh]">
             <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
         </div>
     );
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto">
 
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-3xl font-black text-[#0F172A] tracking-tighter">Test Analytics</h1>
+                    <h1 className="text-3xl font-black text-[#202822] tracking-tighter">Test Analytics</h1>
                     <p className="text-slate-500 font-bold text-sm mt-1">Manage exams and monitor performance</p>
                 </div>
                 <Link href="/admin/tests/upload" className="bg-blue-600 text-white px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-900/20 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2">
@@ -76,7 +76,7 @@ export default function AdminTestAnalyticsPage() {
             {/* List of Tests */}
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                 {tests.map((test) => (
-                    <div key={test._id} className="relative bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all group flex flex-col">
+                    <div key={test._id} className="relative bg-white border border-slate-100 rounded-[2rem] p-4 sm:p-6 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all group flex flex-col">
 
                         {/* Delete Test Button (Top Right) */}
                         <button
@@ -91,7 +91,7 @@ export default function AdminTestAnalyticsPage() {
                             <span className="px-3 py-1 bg-slate-50 text-slate-500 rounded-lg text-[9px] font-black uppercase tracking-widest mb-4 inline-block border border-slate-100">
                                 {test.examType} • {test.subject}
                             </span>
-                            <h2 className="text-xl font-black text-[#0F172A] leading-tight group-hover:text-blue-600 transition-colors line-clamp-2">
+                            <h2 className="text-xl font-black text-[#202822] leading-tight group-hover:text-blue-600 transition-colors line-clamp-2">
                                 {test.title}
                             </h2>
                         </div>
@@ -114,20 +114,20 @@ export default function AdminTestAnalyticsPage() {
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 mb-1">
                                     <Users size={12} className="text-blue-500" /> Takers
                                 </p>
-                                <p className="text-2xl font-black text-[#0F172A]">{test.participants}</p>
+                                <p className="text-2xl font-black text-[#202822]">{test.participants}</p>
                             </div>
                             <div className="w-px h-10 bg-slate-100" />
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 mb-1">
                                     <BarChart3 size={12} className="text-blue-500" /> Avg Score
                                 </p>
-                                <p className="text-2xl font-black text-[#0F172A]">{test.avgScore} <span className="text-sm text-slate-400">/ {test.totalQuestions}</span></p>
+                                <p className="text-2xl font-black text-[#202822]">{test.avgScore} <span className="text-sm text-slate-400">/ {test.totalQuestions}</span></p>
                             </div>
                         </div>
 
                         <Link
                             href={`/admin/tests/${test._id}/results`}
-                            className="mt-6 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-blue-600 transition-colors"
+                            className="mt-6 flex flex-wrap items-center justify-between text-[10px] font-black uppercase tracking-widest text-slate-500 group-hover:text-blue-600 transition-colors"
                         >
                             View Student Roster <ArrowRight size={16} className="group-hover:translate-x-2 transition-transform" />
                         </Link>

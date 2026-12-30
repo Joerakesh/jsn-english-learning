@@ -34,12 +34,12 @@ export default function PortalDashboard() {
     {label:"Completed attempts", value:testResults.length, icon:ClipboardCheck},
     {label:"Average score", value:average == null ? "—" : average+"%", icon:TrendingUp},
   ];
-  return <main className="max-w-[1500px] mx-auto px-5 md:px-8 py-8 space-y-8">
+  return <main className="max-w-[1500px] mx-auto px-4 sm:px-6 xl:px-8 py-8 space-y-8">
     <section className="rounded-3xl bg-[#172d51] text-white overflow-hidden px-6 md:px-10 py-9 relative">
       <div className="absolute w-56 h-56 rounded-full bg-blue-500/20 right-0 -top-28 pointer-events-none"/>
       <div className="relative max-w-3xl"><p className="flex items-center gap-2 text-sm text-blue-200 font-medium"><GraduationCap size={19}/> Your learning space</p><h1 className="text-3xl md:text-5xl font-bold tracking-tight mt-3">Welcome back, {user.name?.split(" ")[0] || "student"}.</h1><p className="mt-4 text-blue-100 leading-relaxed">Continue your courses, prepare with unit-wise tests and track your results.</p><Link href="/portal/courses" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white text-blue-900 px-5 py-3 font-bold hover:bg-blue-50">Explore my courses <ArrowRight size={18}/></Link></div>
     </section>
-    <section className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-5">
+    <section className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-5">
       {stats.map(({label,value,icon:Icon})=><div key={label} className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm"><div className="w-10 h-10 bg-blue-50 rounded-xl grid place-items-center text-blue-700"><Icon size={21}/></div><p className="text-3xl font-bold mt-4 tabular-nums">{value}</p><p className="text-sm text-slate-600 mt-1">{label}</p></div>)}
     </section>
     <section>
@@ -52,7 +52,7 @@ export default function PortalDashboard() {
     </section>}
     <section className="rounded-2xl bg-white border border-slate-200 p-5 md:p-6">
       <div className="flex justify-between gap-3 items-center mb-5"><h2 className="text-xl font-bold">Recent test attempts</h2><Link href="/portal/history" className="text-sm text-blue-700 font-semibold">All results</Link></div>
-      {!testResults.length ? <p className="text-slate-500 py-7 text-center">Your completed tests will appear here.</p> : <div className="divide-y divide-slate-100">{testResults.slice(0,5).map(r=><Link key={r._id} href={`/portal/test-result/${r._id}`} className="flex items-center justify-between gap-4 py-4 hover:bg-slate-50 rounded-lg"><div className="min-w-0"><p className="font-semibold truncate">{r.test?.title || "Test"}</p><p className="text-xs text-slate-500 mt-1 flex items-center gap-1"><CalendarDays size={13}/>{dateLabel(r.completedAt || r.createdAt)} · {r.test?.examType || "English"}</p></div><span className="font-bold tabular-nums">{r.score}/{r.totalMarks}</span><span className="text-blue-700 font-semibold text-sm">{percent(r)}%</span><ArrowRight size={17}/></Link>)}</div>}
+      {!testResults.length ? <p className="text-slate-500 py-7 text-center">Your completed tests will appear here.</p> : <div className="divide-y divide-slate-100">{testResults.slice(0,5).map(r=><Link key={r._id} href={`/portal/test-result/${r._id}`} className="flex flex-wrap items-center justify-between gap-4 py-4 hover:bg-slate-50 rounded-lg"><div className="min-w-0"><p className="font-semibold truncate">{r.test?.title || "Test"}</p><p className="text-xs text-slate-500 mt-1 flex items-center gap-1"><CalendarDays size={13}/>{dateLabel(r.completedAt || r.createdAt)} · {r.test?.examType || "English"}</p></div><span className="font-bold tabular-nums">{r.score}/{r.totalMarks}</span><span className="text-blue-700 font-semibold text-sm">{percent(r)}%</span><ArrowRight size={17}/></Link>)}</div>}
     </section>
   </main>;
 }

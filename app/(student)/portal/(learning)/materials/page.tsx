@@ -34,30 +34,30 @@ export default function MaterialsPage() {
     });
 
     return (
-        <main className="min-h-screen bg-[#F8FAFC]">
-            <header className="max-w-7xl mx-auto px-6 pt-8 pb-6"><h1 className="text-3xl md:text-4xl font-bold tracking-tight">Study materials</h1><p className="mt-2 text-slate-600">Browse and order English exam study guides.</p></header>
+        <main className="min-h-screen bg-[#faf9f6]">
+            <header className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6"><h1 className="text-3xl md:text-4xl font-bold tracking-tight">Study materials</h1><p className="mt-2 text-slate-600">Browse and order English exam study guides.</p></header>
 
             {/* SEARCH BAR */}
-            <div className="max-w-6xl mx-auto px-6 text-black relative z-30">
-                <div className="bg-white rounded-[2.5rem] shadow-xl p-4 flex flex-col lg:flex-row gap-4">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 text-black relative z-30">
+                <div className="bg-white rounded-[2.5rem] shadow-xl p-4 flex flex-col xl:flex-row gap-4">
                     <div className="relative flex-1">
                         <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                         <input type="text" placeholder="Search..." className="w-full pl-14 pr-6 py-5 rounded-3xl bg-slate-50 outline-none" onChange={(e) => setSearch(e.target.value)} />
                     </div>
-                    <div className="flex bg-slate-50 p-2 rounded-3xl  gap-1">
+                    <div className="grid grid-cols-4 bg-slate-50 p-1 rounded-xl gap-1">
                         {["ALL", "TRB", "NET", "SET"].map((type) => (
-                            <button key={type} onClick={() => setFilter(type)} className={`px-6 py-3 rounded-2xl font-black text-[10px] tracking-widest ${filter === type ? 'bg-[#0F172A] text-white' : 'text-slate-500'}`}>{type}</button>
+                            <button key={type} onClick={() => setFilter(type)} className={`px-2 sm:px-4 py-3 rounded-xl font-black text-[10px] tracking-widest ${filter === type ? 'bg-[#202822] text-white' : 'text-slate-500'}`}>{type}</button>
                         ))}
                     </div>
                 </div>
             </div>
 
             {/* GRID */}
-            <section className="max-w-7xl mx-auto px-6 py-10">
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
                 {loading ? (
                     <div className="flex flex-col items-center py-20 gap-4"><Loader2 className="animate-spin text-orange-500" /><p className="text-[10px] tracking-widest uppercase">Syncing Library...</p></div>
                 ) : (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-8">
                         <AnimatePresence>
                             {filtered.map((item, index) => (
                                 <MaterialCard key={item._id} item={item} user={user} index={index} />

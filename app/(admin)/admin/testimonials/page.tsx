@@ -86,12 +86,12 @@ export default function AdminTestimonialRegistry() {
     };
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto min-h-screen">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto min-h-screen">
 
             {/* --- HEADER SECTION --- */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-4xl font-black text-[#0F172A] tracking-tighter flex items-center gap-3">
+                    <h1 className="text-4xl font-black text-[#202822] tracking-tighter flex items-center gap-3">
                         Testimonial Registry
                     </h1>
                     <p className="text-slate-500 font-bold text-sm mt-1">Manage student reviews, feedback, and academic excellence stories.</p>
@@ -99,7 +99,7 @@ export default function AdminTestimonialRegistry() {
 
                 <button
                     onClick={() => setShowUpload(!showUpload)}
-                    className="bg-[#0F172A] text-white px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-slate-900/20 hover:bg-blue-600 transition-all active:scale-95 flex items-center gap-2"
+                    className="bg-[#202822] text-white px-8 py-4 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-slate-900/20 hover:bg-blue-600 transition-all active:scale-95 flex items-center gap-2"
                 >
                     {showUpload ? <X size={16} /> : <Plus size={16} />}
                     {showUpload ? "Close Registry" : "Register New Voice"}
@@ -109,13 +109,13 @@ export default function AdminTestimonialRegistry() {
             {/* --- UPLOAD/ADD SECTION (CONDITIONAL) --- */}
             {showUpload && (
                 <div className="mb-12 animate-in fade-in slide-in-from-top-4 duration-500">
-                    <form onSubmit={handleFormSubmit} className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-2xl">
+                    <form onSubmit={handleFormSubmit} className="bg-white p-4 sm:p-4 sm:p-6 rounded-[3rem] border border-slate-100 shadow-2xl">
                         <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-50">
                             <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
                                 <MessageSquareQuote size={24} />
                             </div>
                             <div>
-                                <h3 className="text-xl font-black text-[#0F172A]">Publish New Testimonial</h3>
+                                <h3 className="text-xl font-black text-[#202822]">Publish New Testimonial</h3>
                                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Appears directly on the homepage slider</p>
                             </div>
                         </div>
@@ -181,7 +181,7 @@ export default function AdminTestimonialRegistry() {
 
             {/* --- CONTENT GRID --- */}
             <div className="bg-white rounded-[3rem] border border-slate-100 shadow-[0_30px_60px_rgba(0,0,0,0.02)] overflow-hidden">
-                <div className="p-8 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
+                <div className="p-4 sm:p-6 border-b border-slate-50 flex flex-wrap items-center justify-between bg-slate-50/30">
                     <div className="flex items-center gap-2">
                         <LayoutGrid className="w-4 h-4 text-slate-400" />
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Live Testimonials</span>
@@ -201,13 +201,13 @@ export default function AdminTestimonialRegistry() {
                         <div className="bg-slate-50 w-20 h-20 rounded-[2rem] flex items-center justify-center mx-auto mb-6 border border-slate-100 text-slate-300">
                             <MessageSquareQuote size={32} />
                         </div>
-                        <h3 className="text-xl font-black text-[#0F172A]">No reviews published</h3>
+                        <h3 className="text-xl font-black text-[#202822]">No reviews published</h3>
                         <p className="text-slate-500 text-sm font-medium mt-1">Register your first student review to display on the slider.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1 p-1 bg-slate-50">
+                    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-1 p-1 bg-slate-50">
                         {items.map((item) => (
-                            <div key={item._id} className="bg-white p-8 flex flex-col group transition-all hover:z-10 hover:shadow-2xl rounded-[2.5rem] border border-transparent hover:border-slate-100 relative overflow-hidden">
+                            <div key={item._id} className="bg-white p-4 sm:p-6 flex flex-col group transition-all hover:z-10 hover:shadow-2xl rounded-[2.5rem] border border-transparent hover:border-slate-100 relative overflow-hidden">
 
                                 <Quote className="absolute top-6 right-6 text-slate-50 w-16 h-16 -z-0 group-hover:text-blue-50 transition-colors" />
 
@@ -219,7 +219,7 @@ export default function AdminTestimonialRegistry() {
                                         ))}
                                     </div>
 
-                                    <h3 className="text-xl font-black text-[#0F172A] leading-tight mb-1">
+                                    <h3 className="text-xl font-black text-[#202822] leading-tight mb-1">
                                         {item.name}
                                     </h3>
                                     <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-6">
@@ -232,7 +232,7 @@ export default function AdminTestimonialRegistry() {
                                 </div>
 
                                 {/* Actions */}
-                                <div className="mt-auto pt-6 border-t border-slate-50 flex items-center justify-between relative z-10">
+                                <div className="mt-auto pt-6 border-t border-slate-50 flex flex-wrap items-center justify-between relative z-10">
                                     <p className="text-[10px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl">
                                         <ShieldCheck className="w-3 h-3" /> Live on Site
                                     </p>
@@ -250,7 +250,7 @@ export default function AdminTestimonialRegistry() {
                 )}
 
                 {/* Footer Bar */}
-                <div className="p-8 bg-slate-50/50 flex items-center justify-between">
+                <div className="p-4 sm:p-6 bg-slate-50/50 flex flex-wrap items-center justify-between">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">
                         &copy; 2026 JWS Technologies Security Protocol
                     </p>

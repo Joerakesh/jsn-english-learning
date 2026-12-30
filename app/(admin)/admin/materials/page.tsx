@@ -60,12 +60,12 @@ export default function AdminMaterialsPage() {
     );
 
     return (
-        <div className="p-8 md:p-12 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 xl:p-10 max-w-[1400px] mx-auto">
 
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-3xl font-black text-[#0F172A] tracking-tighter">Material Library</h1>
+                    <h1 className="text-3xl font-black text-[#202822] tracking-tighter">Material Library</h1>
                     <p className="text-slate-500 font-bold text-sm mt-1">Manage and monitor all uploaded TRB study resources.</p>
                 </div>
 
@@ -78,7 +78,7 @@ export default function AdminMaterialsPage() {
             <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
 
                 {/* Search Bar Row */}
-                <div className="p-8 border-b border-slate-50 flex items-center justify-between">
+                <div className="p-4 sm:p-6 border-b border-slate-50 flex flex-wrap items-center justify-between">
                     <div className="relative w-full max-w-md">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                         <input
@@ -103,7 +103,7 @@ export default function AdminMaterialsPage() {
                         <div className="bg-slate-50 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-100">
                             <FileText className="w-8 h-8 text-slate-300" />
                         </div>
-                        <h3 className="text-lg font-black text-[#0F172A]">No materials found</h3>
+                        <h3 className="text-lg font-black text-[#202822]">No materials found</h3>
                         <p className="text-slate-500 text-sm font-medium">Try adjusting your search or upload a new file.</p>
                     </div>
                 ) : (
@@ -126,7 +126,7 @@ export default function AdminMaterialsPage() {
                                                     <FileText className="w-5 h-5 text-blue-600" />
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-[#0F172A] leading-none">{item.title}</p>
+                                                    <p className="font-bold text-[#202822] leading-none">{item.title}</p>
                                                     <p className="text-[10px] font-black text-slate-400 mt-1 uppercase tracking-widest">PDF Document</p>
                                                 </div>
                                             </div>
